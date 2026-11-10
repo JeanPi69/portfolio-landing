@@ -13,14 +13,21 @@ const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const submissionsByIp = new Map<string, number[]>();
 
+// x-real-ip goes first: `next start` always fills x-forwarded-for with the socket
+// address when it is missing, so behind a proxy that only sets X-Real-IP every
+// visitor would otherwise share 127.0.0.1.
 function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  // Drop expired entries so the map does not grow with every new IP
+  for (const [key, times] of submissionsByIp) {
+    if (times.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) submissionsByIp.delete(key);
+  }
   const recent = (submissionsByIp.get(ip) ?? []).filter(
     (t) => now - t < RATE_LIMIT_WINDOW_MS
   );
@@ -167,7 +174,7 @@ export async function POST(req: NextRequest) {
   const fields = body as Record<string, unknown>;
 
   // Honeypot: bots fill the hidden "website" field. Pretend success, send nothing.
-  if (typeof fields.website === "string" && fields.website !== "") {
+  if (fields.website !== undefined && fields.website !== null && fields.website !== "") {
     return NextResponse.json({ ok: true });
   }
 

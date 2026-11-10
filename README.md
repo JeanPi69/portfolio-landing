@@ -75,4 +75,4 @@ The server needs `git`, `rsync`, Node.js and pm2, and `RESEND_API_KEY` in `/var/
 | `VPS_SSH_KEY` | Private SSH key for `VPS_USER`                                              |
 | `SSH_PORT`    | Optional SSH port (defaults to 22)                                          |
 
-> The contact rate limit is in memory, so it assumes a single pm2 instance.
+> The contact rate limit is in memory, so it assumes a single pm2 instance. It reads the client IP from `X-Real-IP` first, so the reverse proxy must set it (nginx: `proxy_set_header X-Real-IP $remote_addr;`); otherwise every visitor shares the proxy's IP.
