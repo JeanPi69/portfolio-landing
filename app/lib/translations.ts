@@ -197,7 +197,8 @@ export const translations = {
       errorEmail:   "Email required",
       errorEmailInvalid: "Invalid email address",
       errorMessage: "Message required",
-      errorSend: "Transmission failed. Try again."
+      errorSend: "Transmission failed. Try again.",
+      errorRateLimit: "Too many messages. Please wait a few minutes and try again."
     },
     footer: {
       copyright: "© 2026 ARCHITECT_OS. BUILT FOR PRECISION.",
@@ -402,7 +403,8 @@ export const translations = {
       errorEmail:   "Email requerido",
       errorEmailInvalid: "Dirección de email inválida",
       errorMessage: "Mensaje requerido",
-      errorSend: "Error al enviar el mensaje. Inténtalo nuevamente."
+      errorSend: "Error al enviar el mensaje. Inténtalo nuevamente.",
+      errorRateLimit: "Demasiados mensajes. Espera unos minutos e inténtalo de nuevo."
     },
     footer: {
       copyright: "© 2026 ARCHITECT_OS. CONSTRUIDO CON PRECISIÓN.",

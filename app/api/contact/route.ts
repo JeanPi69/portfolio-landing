@@ -1,9 +1,64 @@
 import { Resend } from "resend";
 import { NextRequest, NextResponse } from "next/server";
+import { CONTACT_LIMITS, isValidEmail } from "../../lib/contact";
+
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
+
+// In-memory rate limit per IP. This works because the app runs as a single
+// pm2 instance; with several instances it would need a shared store.
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const submissionsByIp = new Map<string, number[]>();
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (forwarded) return forwarded;
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (submissionsByIp.get(ip) ?? []).filter(
+    (t) => now - t < RATE_LIMIT_WINDOW_MS
+  );
+  const limited = recent.length >= RATE_LIMIT_MAX;
+  if (!limited) recent.push(now);
+  submissionsByIp.set(ip, recent);
+  return limited;
+}
+
+type ContactPayload = { name: string; email: string; message: string };
+
+function parsePayload(body: Record<string, unknown>): ContactPayload | null {
+  const { name, email, message } = body;
+  if (typeof name !== "string" || typeof email !== "string" || typeof message !== "string") {
+    return null;
+  }
+  const fields = { name: name.trim(), email: email.trim(), message: message.trim() };
+  if (!fields.name || !fields.email || !fields.message) return null;
+  if (
+    fields.name.length > CONTACT_LIMITS.name ||
+    fields.email.length > CONTACT_LIMITS.email ||
+    fields.message.length > CONTACT_LIMITS.message
+  ) {
+    return null;
+  }
+  if (!isValidEmail(fields.email)) return null;
+  // Strip line breaks so the name cannot inject headers into the subject.
+  return { ...fields, name: fields.name.replace(/[\r\n]+/g, " ") };
+}
 
 function buildEmailHtml(name: string, email: string, message: string): string {
   const escaped = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/\n/g, "<br>");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -94,14 +149,37 @@ function buildEmailHtml(name: string, email: string, message: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  console.log("RESEND_API_KEY:", process.env.RESEND_API_KEY);
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const { name, email, message } = await req.json();
-
-  if (!name || !email || !message) {
-    return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+  if (!resend) {
+    console.error("Contact form: email service is not configured");
+    return NextResponse.json({ error: "Service unavailable" }, { status: 500 });
   }
 
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid fields" }, { status: 400 });
+  }
+  const fields = body as Record<string, unknown>;
+
+  // Honeypot: bots fill the hidden "website" field. Pretend success, send nothing.
+  if (typeof fields.website === "string" && fields.website !== "") {
+    return NextResponse.json({ ok: true });
+  }
+
+  const payload = parsePayload(fields);
+  if (!payload) {
+    return NextResponse.json({ error: "Invalid fields" }, { status: 400 });
+  }
+
+  if (isRateLimited(getClientIp(req))) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
+  const { name, email, message } = payload;
   const { error } = await resend.emails.send({
     from: "Portfolio Contact <noreply@contact.jpierredev.cloud>",
     to: "jeanpierrehuapaya@gmail.com",
@@ -112,7 +190,8 @@ export async function POST(req: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("Contact form: Resend error", error);
+    return NextResponse.json({ error: "Send failed" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

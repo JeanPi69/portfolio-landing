@@ -5,18 +5,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import FadeIn from "./animations/FadeIn";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
+import { CONTACT_LIMITS, isValidEmail } from "../lib/contact";
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "success" | "error" | "rate-limited";
 type Errors = { name?: string; email?: string; message?: string };
 
-function validateEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 export default function ContactSection() {
   const { lang } = useLanguage();
   const t = translations[lang].contact;
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
 
@@ -35,7 +33,7 @@ export default function ContactSection() {
     const e: Errors = {};
     if (!form.name.trim()) e.name = t.errorName;
     if (!form.email.trim()) e.email = t.errorEmail;
-    else if (!validateEmail(form.email)) e.email = t.errorEmailInvalid;
+    else if (!isValidEmail(form.email.trim())) e.email = t.errorEmailInvalid;
     if (!form.message.trim()) e.message = t.errorMessage;
     return e;
   }
@@ -54,6 +52,10 @@ export default function ContactSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+      if (res.status === 429) {
+        setStatus("rate-limited");
+        return;
+      }
       if (!res.ok) throw new Error("Send failed");
       setStatus("success");
     } catch {
@@ -62,7 +64,7 @@ export default function ContactSection() {
   };
 
   function handleReset() {
-    setForm({ name: "", email: "", message: "" });
+    setForm({ name: "", email: "", message: "", website: "" });
     setErrors({});
     setStatus("idle");
   }
@@ -228,6 +230,7 @@ export default function ContactSection() {
                     <input
                       id="name"
                       type="text"
+                      maxLength={CONTACT_LIMITS.name}
                       placeholder={t.placeholderName}
                       value={form.name}
                       onChange={handleChange}
@@ -253,6 +256,7 @@ export default function ContactSection() {
                     <input
                       id="email"
                       type="email"
+                      maxLength={CONTACT_LIMITS.email}
                       placeholder={t.placeholderEmail}
                       value={form.email}
                       onChange={handleChange}
@@ -278,6 +282,7 @@ export default function ContactSection() {
                     <textarea
                       id="message"
                       rows={4}
+                      maxLength={CONTACT_LIMITS.message}
                       placeholder={t.placeholderMessage}
                       value={form.message}
                       onChange={handleChange}
@@ -292,9 +297,23 @@ export default function ContactSection() {
                     )}
                   </div>
 
-                  {status === "error" && (
+                  {/* Honeypot: hidden from people, filled by bots */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="website">Website</label>
+                    <input
+                      id="website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  {(status === "error" || status === "rate-limited") && (
                     <p className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide -mb-2">
-                      {t.errorSend ?? "Transmission failed. Try again."}
+                      {status === "rate-limited" ? t.errorRateLimit : t.errorSend}
                     </p>
                   )}
                   <button
