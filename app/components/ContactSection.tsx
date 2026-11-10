@@ -114,7 +114,7 @@ export default function ContactSection() {
         {/* Right: form / success */}
         <FadeIn direction="up" delay={0.15}>
           <div className="bg-surface-container border border-outline-variant p-8 min-h-[420px] flex flex-col">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {status === "success" ? (
                 <motion.div
                   key="success"

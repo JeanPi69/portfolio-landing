@@ -109,7 +109,7 @@ export default function ProjectsSection() {
         </FadeIn>
 
         {/* Grid or Empty State */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           {filtered.length === 0 ? (
             <motion.div
               key="empty"

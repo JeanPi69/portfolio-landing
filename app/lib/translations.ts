@@ -203,6 +203,9 @@ export const translations = {
     footer: {
       copyright: "© 2026 ARCHITECT_OS. BUILT FOR PRECISION.",
     },
+    intro: {
+      skip: "Skip",
+    },
   },
 
   es: {
@@ -408,6 +411,9 @@ export const translations = {
     },
     footer: {
       copyright: "© 2026 ARCHITECT_OS. CONSTRUIDO CON PRECISIÓN.",
+    },
+    intro: {
+      skip: "Saltar",
     },
   },
 } as const;

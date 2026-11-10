@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "../contexts/LanguageContext";
+import { translations } from "../lib/translations";
 
 const CHARS =
   "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン" +
@@ -14,6 +16,8 @@ interface MatrixIntroProps {
 export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(true);
+  const { lang } = useLanguage();
+  const t = translations[lang].intro;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -22,20 +26,20 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const FONT_SIZE = 14;
+    // Stagger drops so they don't all start at the top simultaneously
+    const drops: number[] = [];
+
     const setSize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      // Recalculate columns: add new ones staggered, drop the ones offscreen
+      const cols = Math.floor(canvas.width / FONT_SIZE);
+      while (drops.length < cols) drops.push(Math.floor(Math.random() * -60));
+      drops.length = cols;
     };
     setSize();
     window.addEventListener("resize", setSize);
-
-    const FONT_SIZE = 14;
-    const cols = Math.floor(canvas.width / FONT_SIZE);
-
-    // Stagger drops so they don't all start at the top simultaneously
-    const drops: number[] = Array.from({ length: cols }, () =>
-      Math.floor(Math.random() * -60)
-    );
 
     let animId: number;
 
@@ -74,7 +78,7 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
 
     draw();
 
-    // Begin exit after 3s of rain
+    // Begin exit after 2s of rain
     const exitTimer = setTimeout(() => setVisible(false), 2000);
 
     return () => {
@@ -93,7 +97,15 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
           transition={{ duration: 0.5, ease: "easeInOut" }}
         >
           {/* Canvas rain */}
-          <canvas ref={canvasRef} className="block" />
+          <canvas ref={canvasRef} className="block" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => setVisible(false)}
+            className="absolute bottom-8 right-8 z-10 border border-outline-variant bg-[#101415]/80 px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-primary hover:border-primary transition-colors"
+          >
+            {t.skip}
+          </button>
 
           {/* Center overlay */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
