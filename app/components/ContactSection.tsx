@@ -70,7 +70,7 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contact" className="py-[120px] border-t border-outline-variant">
+    <section id="contact" className="py-20 md:py-[120px] border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: contact info */}
         <FadeIn direction="up">

@@ -14,7 +14,7 @@ export default function ExplorationSection() {
   const explorations = t.items.map((item, i) => ({ ...item, icon: icons[i] }));
 
   return (
-    <section className="py-[120px] bg-surface-container-low border-t border-outline-variant">
+    <section className="py-20 md:py-[120px] bg-surface-container-low border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 

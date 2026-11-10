@@ -17,7 +17,7 @@ export default function SkillsSection() {
   const { lang } = useLanguage();
   const t = translations[lang].skills;
   return (
-    <section id="skills" className="py-[120px] border-t border-outline-variant">
+    <section id="skills" className="py-20 md:py-[120px] border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 

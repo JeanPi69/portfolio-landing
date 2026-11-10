@@ -10,42 +10,44 @@ export default function HeroSection() {
   return (
     <section
       id="about"
-      className="geometric-bg min-h-[921px] flex items-center pt-16"
+      className="geometric-bg lg:min-h-[calc(100svh-4rem)] flex items-center pt-16"
     >
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 w-full py-24">
         <div className="grid grid-cols-12 gap-6">
           {/* Main content */}
           <div className="col-span-12 lg:col-span-8 flex flex-col gap-8">
-            {/* Profile row */}
+            {/* Profile row: name and role are the page's only h1 */}
             <FadeIn direction="up" delay={0.05}>
               <div className="flex items-center gap-6">
                 <div className="relative">
+                  {/* TODO(JP): agregar foto en public/profile.webp y reemplazar el ícono por
+                      <Image src="/profile.webp" width={96} height={96} alt="Jean Pierre Huapaya" /> */}
                   <div className="w-24 h-24 rounded-full border-2 border-primary overflow-hidden bg-surface-container flex items-center justify-center">
                     <span className="material-symbols-outlined text-5xl text-on-surface-variant">
                       person
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold text-xl text-on-background">
+                <h1 className="flex flex-col gap-1">
+                  <span className="font-[family-name:var(--font-space-grotesk)] font-bold text-xl text-on-background">
                     {DISPLAY_NAME}
-                  </h2>
-                  <div className="flex items-center gap-2">
+                  </span>
+                  <span className="flex items-center gap-2">
                     <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
                     <span className="font-[family-name:var(--font-space-grotesk)] text-xs tracking-widest uppercase text-primary">
                       {t.role}
                     </span>
-                  </div>
-                </div>
+                  </span>
+                </h1>
               </div>
             </FadeIn>
 
-            {/* H1 */}
+            {/* Headline */}
             <FadeIn direction="up" delay={0.15}>
-              <h1 className="font-[family-name:var(--font-space-grotesk)] font-bold text-on-background text-[3.5rem] leading-[1.1]">
+              <p className="font-[family-name:var(--font-space-grotesk)] font-bold text-on-background text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.1]">
                 {t.headline}{" "}
                 <span className="text-primary">{t.headlineAccent}</span>
-              </h1>
+              </p>
             </FadeIn>
 
             {/* Body */}

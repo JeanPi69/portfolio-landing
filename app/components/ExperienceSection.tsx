@@ -10,7 +10,7 @@ export default function ExperienceSection() {
   const t = translations[lang].experience;
 
   return (
-    <section id="experience" className="py-[120px] border-t border-outline-variant">
+    <section id="experience" className="py-20 md:py-[120px] border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 
