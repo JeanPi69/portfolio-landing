@@ -3,6 +3,7 @@
 import { useLanguage } from "../contexts/LanguageContext";
 import { DISPLAY_NAME, translations } from "../lib/translations";
 import FadeIn from "./animations/FadeIn";
+import { Download, Rocket, Send, User } from "lucide-react";
 
 export default function HeroSection() {
   const { lang } = useLanguage();
@@ -23,9 +24,7 @@ export default function HeroSection() {
                   {/* TODO(JP): agregar foto en public/profile.webp y reemplazar el ícono por
                       <Image src="/profile.webp" width={96} height={96} alt="Jean Pierre Huapaya" /> */}
                   <div className="w-24 h-24 rounded-full border-2 border-primary overflow-hidden bg-surface-container flex items-center justify-center">
-                    <span className="material-symbols-outlined text-5xl text-on-surface-variant">
-                      person
-                    </span>
+                    <User className="size-12 text-on-surface-variant" aria-hidden="true" />
                   </div>
                 </div>
                 <h1 className="flex flex-col gap-1">
@@ -64,14 +63,14 @@ export default function HeroSection() {
                   href="#projects"
                   className="bg-primary text-on-primary px-6 py-3 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary-fixed transition-colors inline-flex items-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-sm">rocket_launch</span>
+                  <Rocket className="size-4" aria-hidden="true" />
                   {t.ctaProjects}
                 </a>
                 <a
                   href="#contact"
                   className="border border-primary text-primary px-6 py-3 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary/10 transition-colors inline-flex items-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-sm">wifi_tethering</span>
+                  <Send className="size-4" aria-hidden="true" />
                   {t.ctaContact}
                 </a>
                 <a
@@ -79,7 +78,7 @@ export default function HeroSection() {
                   download
                   className="border border-outline-variant text-on-background px-6 py-3 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-on-surface-variant transition-colors inline-flex items-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-sm">download</span>
+                  <Download className="size-4" aria-hidden="true" />
                   {t.ctaCV}
                 </a>
               </div>

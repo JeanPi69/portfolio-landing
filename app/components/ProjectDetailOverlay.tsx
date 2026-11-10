@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { CodeXml, ExternalLink, X } from "lucide-react";
 import { PrivateNotices, type Project } from "./ProjectsSection";
 import { useLanguage } from "../contexts/LanguageContext";
 import { BRAND, translations } from "../lib/translations";
@@ -15,11 +16,37 @@ interface Props {
 export default function ProjectDetailOverlay({ project, onClose }: Props) {
   const { lang } = useLanguage();
   const t = translations[lang].projects;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const titleId = "project-detail-title";
 
-  // Close on Escape key
+  // Move focus into the dialog when it opens
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+
+  // Escape closes; Tab and Shift+Tab stay inside the dialog
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
@@ -48,6 +75,10 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
 
       {/* Modal */}
       <motion.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className="relative bg-surface-container border border-surface-container-highest w-full max-w-5xl max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -57,11 +88,13 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
       >
         {/* Close Button */}
         <button
+          ref={closeRef}
+          type="button"
           onClick={onClose}
           className="absolute top-4 right-4 z-50 p-2 text-on-surface-variant hover:text-primary transition-colors bg-surface-container/80 border border-surface-container-highest"
           aria-label={t.close}
         >
-          <span className="material-symbols-outlined">close</span>
+          <X className="size-6" aria-hidden="true" />
         </button>
 
         {/* Hero Image */}
@@ -78,7 +111,7 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
             <span className="font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-primary">
               {project.category}
             </span>
-            <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold text-[2.25rem] leading-[1.1] text-on-background m-0">
+            <h2 id={titleId} className="font-[family-name:var(--font-space-grotesk)] font-bold text-[2.25rem] leading-[1.1] text-on-background m-0">
               {project.title}
             </h2>
           </div>
@@ -113,7 +146,7 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
                     className="p-4 border border-surface-container-highest bg-surface flex flex-col gap-2"
                   >
                     <div className="flex items-center gap-2 text-primary">
-                      <span className="material-symbols-outlined">{spec.icon}</span>
+                      <spec.icon className="size-5" aria-hidden="true" />
                       <span className="font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase">
                         {spec.title}
                       </span>
@@ -138,7 +171,7 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
                   rel="noopener noreferrer"
                   className="w-full bg-primary text-on-primary py-3 px-6 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-transparent hover:text-primary border border-primary transition-all flex items-center justify-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-sm">open_in_new</span>
+                  <ExternalLink className="size-4" aria-hidden="true" />
                   {t.detailLive}
                 </a>
               )}
@@ -149,7 +182,7 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
                   rel="noopener noreferrer"
                   className="w-full bg-transparent text-on-surface border border-surface-container-highest py-3 px-6 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-sm">code</span>
+                  <CodeXml className="size-4" aria-hidden="true" />
                   {t.detailSource}
                 </a>
               )}

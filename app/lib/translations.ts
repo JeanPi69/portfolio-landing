@@ -12,6 +12,8 @@ export const translations = {
       toggleTheme: "Toggle theme",
       openMenu: "Open menu",
       closeMenu: "Close menu",
+      githubProfile: "GitHub profile",
+      linkedinProfile: "LinkedIn profile",
     },
     hero: {
       role: "Frontend Developer",
@@ -122,6 +124,7 @@ export const translations = {
       source:                   "Source code",
       privateCode:              "Private client code",
       noPublicDemo:             "Internal tool — no public demo",
+      viewDetails:              "View details",
       close:            "Close",
       overview:         "Overview",
       keySpecs:         "Key features",
@@ -247,6 +250,8 @@ export const translations = {
       toggleTheme: "Cambiar tema",
       openMenu:    "Abrir menú",
       closeMenu:   "Cerrar menú",
+      githubProfile: "Perfil de GitHub",
+      linkedinProfile: "Perfil de LinkedIn",
     },
     hero: {
       role:        "Desarrollador Frontend",
@@ -357,6 +362,7 @@ export const translations = {
       source:                   "Código fuente",
       privateCode:              "Código privado (cliente)",
       noPublicDemo:             "Herramienta interna — sin demo pública",
+      viewDetails:              "Ver detalle",
       close:            "Cerrar",
       overview:         "Resumen",
       keySpecs:         "Características clave",

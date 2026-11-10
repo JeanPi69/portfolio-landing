@@ -4,8 +4,9 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
 import { StaggerContainer, StaggerItem } from "./animations/FadeIn";
 import SectionHeader from "./SectionHeader";
+import { Monitor, Server, Users, Wrench } from "lucide-react";
 
-const skillIcons = ["desktop_windows", "dns", "build", "groups"];
+const skillIcons = [Monitor, Server, Wrench, Users];
 const skillLists = [
   ["Angular", "Ionic", "TypeScript", "JavaScript", "RxJS", "HTML5", "CSS/SCSS"],
   ["Node.js", "PostgreSQL", "Express.js", "REST APIs"],
@@ -23,13 +24,13 @@ export default function SkillsSection() {
 
         {/* Skill cards */}
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" delayStart={0.1}>
-          {t.categories.map((category, i) => (
+          {t.categories.map((category, i) => {
+            const Icon = skillIcons[i];
+            return (
             <StaggerItem key={i}>
               <div className="border border-outline-variant bg-surface-container p-8 h-full">
                 <h3 className="font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-primary mb-6 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-sm">
-                    {skillIcons[i]}
-                  </span>
+                  <Icon className="size-4" aria-hidden="true" />
                   {category.title}
                 </h3>
                 <div className="flex flex-wrap gap-3">
@@ -44,7 +45,8 @@ export default function SkillsSection() {
                 </div>
               </div>
             </StaggerItem>
-          ))}
+            );
+          })}
         </StaggerContainer>
       </div>
     </section>

@@ -1,8 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
+import {
+  ArrowRight,
+  Building2,
+  ChartColumn,
+  CodeXml,
+  ExternalLink,
+  EyeOff,
+  Layers,
+  Lock,
+  Monitor,
+  Package,
+  Receipt,
+  Search,
+  Shield,
+  UserCog,
+  Workflow,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { StaggerContainer, StaggerItem } from "./animations/FadeIn";
 import ProjectDetailOverlay from "./ProjectDetailOverlay";
 import SectionHeader from "./SectionHeader";
@@ -17,7 +36,7 @@ export type Project = {
   image: string;
   imageAlt: string;
   tags: readonly string[];
-  specs: { icon: string; title: string; description: string }[];
+  specs: { icon: LucideIcon; title: string; description: string }[];
   githubUrl?: string;
   liveUrl?: string;
   status: string;
@@ -28,27 +47,27 @@ const projectsMeta = [
   {
     image:     "/projects/mini-personal-crm.webp",
     tags:      ["Angular 20", "TypeScript", "RxJS", "JWT Auth", "TailwindCSS", "CRM"],
-    specIcons: ["shield", "flowchart", "architecture", "bar_chart"],
+    specIcons: [Shield, Workflow, Layers, ChartColumn],
     githubUrl: "https://github.com/JeanPi69/mini-personal-crm",
     liveUrl:   "https://mini-crm.jpierredev.cloud",
   },
   {
     image:     "/projects/gestores-empresas.webp",
     tags:      ["NextJS", "TypeScript", "React", "Responsive Design", "SEO", "Business Website", "Corporate Platform"],
-    specIcons: ["corporate_fare", "user_attributes", "monitor", "search"],
+    specIcons: [Building2, UserCog, Monitor, Search],
     liveUrl:   "https://gestoresempresas.com/",
   },
   {
     image:     "/projects/alta-montana-erp.webp",
     tags:      ["Angular", "TypeScript", "RxJS", "REST API", "ERP", "Business Management"],
-    specIcons: ["user_attributes", "package", "build", "receipt"],
+    specIcons: [UserCog, Package, Wrench, Receipt],
   },
 ] as const;
 
 const CARD_IMAGE_SIZES = "(min-width: 1280px) 592px, (min-width: 1024px) 50vw, 100vw";
 
 const linkBase =
-  "w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2";
+  "relative z-10 w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2";
 
 /** Non-interactive notices for projects without public code or demo. */
 export function PrivateNotices({ project, className = "" }: { project: Project; className?: string }) {
@@ -61,13 +80,13 @@ export function PrivateNotices({ project, className = "" }: { project: Project; 
     <>
       {!project.githubUrl && (
         <span className={`${badge} ${className}`}>
-          <span className="material-symbols-outlined text-sm">lock</span>
+          <Lock className="size-3.5" aria-hidden="true" />
           {t.privateCode}
         </span>
       )}
       {!project.liveUrl && (
         <span className={`${badge} ${className}`}>
-          <span className="material-symbols-outlined text-sm">visibility_off</span>
+          <EyeOff className="size-3.5" aria-hidden="true" />
           {t.noPublicDemo}
         </span>
       )}
@@ -87,6 +106,18 @@ export default function ProjectsSection() {
     };
   });
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  // The button that opened the detail, so focus can return to it on close
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+
+  function openDetails(project: Project, opener: HTMLButtonElement) {
+    openerRef.current = opener;
+    setSelectedProject(project);
+  }
+
+  function closeDetails() {
+    setSelectedProject(null);
+    openerRef.current?.focus();
+  }
 
   return (
     <section id="projects" className="py-20 md:py-[120px] bg-surface-container-low">
@@ -98,11 +129,10 @@ export default function ProjectsSection() {
             const featured = i === 0;
             return (
               <StaggerItem key={project.title} className={featured ? "lg:col-span-2" : undefined}>
-                <div
-                  className={`border border-outline-variant bg-surface-container group flex flex-col h-full cursor-pointer hover:border-primary/50 transition-colors ${
+                <article
+                  className={`relative border border-outline-variant bg-surface-container group flex flex-col h-full hover:border-primary/50 transition-colors ${
                     featured ? "lg:flex-row" : ""
                   }`}
-                  onClick={() => setSelectedProject(project)}
                 >
                   {/* Image */}
                   <div
@@ -143,15 +173,23 @@ export default function ProjectsSection() {
 
                     {/* Actions */}
                     <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 mt-auto">
+                      {/* Stretched button: its ::after covers the whole card, so clicking anywhere opens the detail */}
+                      <button
+                        type="button"
+                        onClick={(e) => openDetails(project, e.currentTarget)}
+                        className="w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2 bg-primary text-on-primary border border-primary hover:bg-primary-fixed after:absolute after:inset-0 after:content-['']"
+                      >
+                        {t.viewDetails}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </button>
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
                           className={`${linkBase} border border-primary text-primary hover:bg-primary hover:text-on-primary`}
                         >
-                          <span className="material-symbols-outlined text-sm">open_in_new</span>
+                          <ExternalLink className="size-4" aria-hidden="true" />
                           {t.liveDeploy}
                         </a>
                       )}
@@ -160,17 +198,16 @@ export default function ProjectsSection() {
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
                           className={`${linkBase} border border-outline-variant text-on-background hover:border-on-background`}
                         >
-                          <span className="material-symbols-outlined text-sm">code</span>
+                          <CodeXml className="size-4" aria-hidden="true" />
                           {t.source}
                         </a>
                       )}
                       <PrivateNotices project={project} />
                     </div>
                   </div>
-                </div>
+                </article>
               </StaggerItem>
             );
           })}
@@ -180,10 +217,7 @@ export default function ProjectsSection() {
       {/* Project Detail Overlay */}
       <AnimatePresence>
         {selectedProject && (
-          <ProjectDetailOverlay
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
+          <ProjectDetailOverlay project={selectedProject} onClose={closeDetails} />
         )}
       </AnimatePresence>
     </section>

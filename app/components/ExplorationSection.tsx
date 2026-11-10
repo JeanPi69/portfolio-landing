@@ -2,16 +2,17 @@
 
 import { StaggerContainer, StaggerItem } from "./animations/FadeIn";
 import SectionHeader from "./SectionHeader";
+import { Bot, Bug, CodeXml, Layers } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
 
 // React & Next.js, Frontend Testing, AI-Powered Applications, Software Architecture
-const icons = ["code", "bug_report", "smart_toy", "architecture"];
+const icons = [CodeXml, Bug, Bot, Layers];
 
 export default function ExplorationSection() {
   const { lang } = useLanguage();
   const t = translations[lang].explorations;
-  const explorations = t.items.map((item, i) => ({ ...item, icon: icons[i] }));
+  const explorations = t.items.map((item, i) => ({ ...item, Icon: icons[i] }));
 
   return (
     <section className="py-20 md:py-[120px] bg-surface-container-low border-t border-outline-variant">
@@ -23,9 +24,7 @@ export default function ExplorationSection() {
           {explorations.map((item) => (
             <StaggerItem key={item.title}>
               <div className="border border-outline-variant bg-surface p-6 flex flex-col items-center text-center gap-4 hover:border-primary transition-colors h-full">
-                <span className="material-symbols-outlined text-4xl text-primary">
-                  {item.icon}
-                </span>
+                <item.Icon className="size-9 text-primary" aria-hidden="true" />
                 <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-lg">
                   {item.title}
                 </h3>
