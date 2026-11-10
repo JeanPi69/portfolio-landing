@@ -59,7 +59,7 @@ export default function PrivateAccessModal({ type, onClose }: Props) {
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface transition-colors"
-          aria-label="Close"
+          aria-label={t.close}
         >
           <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
@@ -85,7 +85,7 @@ export default function PrivateAccessModal({ type, onClose }: Props) {
           onClick={onClose}
           className="self-start border border-outline-variant text-on-background px-5 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-on-background transition-colors"
         >
-          Dismiss
+          {t.dismiss}
         </button>
       </motion.div>
     </motion.div>

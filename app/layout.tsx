@@ -16,7 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "DEV_ARCHITECT | Software Engineer Portfolio",
+  title: "Jean Pierre Huapaya — Frontend Developer (Angular · Ionic)",
   description:
     "Frontend Developer building scalable web and mobile applications with Angular and Ionic.",
 };

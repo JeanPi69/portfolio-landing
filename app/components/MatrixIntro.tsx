@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../contexts/LanguageContext";
-import { translations } from "../lib/translations";
+import { BRAND, translations } from "../lib/translations";
 
 const CHARS =
   "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン" +
@@ -116,17 +116,17 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
               className="flex flex-col items-center gap-4"
             >
               <p className="font-[family-name:var(--font-space-grotesk)] text-primary text-[10px] tracking-[0.5em] uppercase">
-                &gt; SYSTEM BOOT SEQUENCE
+                {t.boot}
               </p>
 
               <div className="w-72 h-px bg-outline-variant" />
 
               <p className="font-[family-name:var(--font-space-grotesk)] text-on-background font-bold text-3xl tracking-[0.3em]">
-                ARCHITECT_OS
+                {BRAND}
               </p>
 
               <p className="font-[family-name:var(--font-space-grotesk)] text-on-surface-variant text-[10px] tracking-[0.4em] uppercase">
-                v1.0.1 // PORTFOLIO_MATRIX
+                {t.version}
               </p>
 
               {/* Progress bar */}
@@ -145,7 +145,7 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
                 animate={{ opacity: [0, 1, 1, 0] }}
                 transition={{ delay: 0.8, duration: 1.5, times: [0, 0.1, 0.8, 1] }}
               >
-                LOADING PORTFOLIO...
+                {t.loading}
               </motion.p>
             </motion.div>
           </div>

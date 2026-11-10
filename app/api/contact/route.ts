@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { NextRequest, NextResponse } from "next/server";
 import { CONTACT_LIMITS, isValidEmail } from "../../lib/contact";
+import { BRAND } from "../../lib/translations";
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -81,7 +82,7 @@ function buildEmailHtml(name: string, email: string, message: string): string {
                   <td style="padding-right:8px;"><div style="width:12px;height:12px;background-color:#363a3b;display:inline-block;"></div></td>
                   <td style="padding-right:8px;"><div style="width:12px;height:12px;background-color:#363a3b;display:inline-block;"></div></td>
                   <td style="padding-right:16px;"><div style="width:12px;height:12px;background-color:#4edea3;display:inline-block;"></div></td>
-                  <td style="color:#bbcabf;font-size:11px;letter-spacing:0.05em;">root@dev_architect: ~/logs/transmission_received.log</td>
+                  <td style="color:#bbcabf;font-size:11px;letter-spacing:0.05em;">root@jp_huapaya: ~/logs/transmission_received.log</td>
                 </tr>
               </table>
             </td>
@@ -136,7 +137,7 @@ function buildEmailHtml(name: string, email: string, message: string): string {
           <!-- Footer -->
           <tr>
             <td style="background-color:#0b0f10;padding:16px 32px;border-top:1px solid #3c4a42;text-align:center;">
-              <p style="margin:0;color:#bbcabf;font-size:11px;letter-spacing:0.05em;">DEV_ARCHITECT · Portfolio Contact System</p>
+              <p style="margin:0;color:#bbcabf;font-size:11px;letter-spacing:0.05em;">${BRAND} · Portfolio Contact System</p>
             </td>
           </tr>
 

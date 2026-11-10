@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import FadeIn, { StaggerContainer, StaggerItem } from "./animations/FadeIn";
 import ProjectDetailOverlay from "./ProjectDetailOverlay";
+import SectionHeader from "./SectionHeader";
 import PrivateAccessModal from "./PrivateAccessModal";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
@@ -79,15 +80,7 @@ export default function ProjectsSection() {
   return (
     <section id="projects" className="py-[120px] bg-surface-container-low">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-        {/* Header */}
-        <FadeIn>
-          <div className="flex flex-col gap-4 mb-16">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[2.25rem] leading-[1.2]">
-              {t.sectionTitle}
-            </h2>
-            <div className="h-px w-24 bg-primary" />
-          </div>
-        </FadeIn>
+        <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 
         {/* Filter bar */}
         <FadeIn delay={0.1}>
@@ -152,12 +145,11 @@ export default function ProjectsSection() {
                   {t.emptyTitle}
                 </h3>
                 <p className="text-on-surface-variant text-base leading-relaxed max-w-md mb-8">
-                  Query for{" "}
+                  {t.emptyBodyPrefix}{" "}
                   <span className="font-[family-name:var(--font-space-grotesk)] text-sm text-primary tracking-widest">
                     tag=&quot;{activeFilter}&quot;
                   </span>{" "}
-                  yielded no architectural constructs within the current
-                  repository parameters.
+                  {t.emptyBody}
                 </p>
 
                 <button

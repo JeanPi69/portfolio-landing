@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "../contexts/ThemeContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { AnimatePresence, motion } from "framer-motion";
-import { translations } from "../lib/translations";
+import { BRAND, translations } from "../lib/translations";
 
 const sectionIds = ["about", "skills", "experience", "projects", "contact"];
 
@@ -84,7 +84,7 @@ export default function NavBar() {
             onClick={(e) => { e.preventDefault(); handleNavClick("#about"); }}
             className="font-[family-name:var(--font-space-grotesk)] font-black text-sm tracking-widest uppercase text-primary"
           >
-            DEV_ARCHITECT
+            {BRAND}
           </a>
 
           {/* Desktop nav links */}
@@ -134,7 +134,7 @@ export default function NavBar() {
 
             {/* Theme toggle */}
             <button
-              aria-label="Toggle theme"
+              aria-label={t.toggleTheme}
               onClick={toggleTheme}
               className="text-on-surface-variant hover:text-primary transition-colors"
             >
@@ -153,7 +153,7 @@ export default function NavBar() {
 
             {/* Mobile hamburger */}
             <button
-              aria-label="Open menu"
+              aria-label={mobileOpen ? t.closeMenu : t.openMenu}
               onClick={() => setMobileOpen((v) => !v)}
               className="flex md:hidden text-on-surface-variant hover:text-primary transition-colors"
             >

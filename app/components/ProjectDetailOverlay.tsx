@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import type { Project } from "./ProjectsSection";
+import { useLanguage } from "../contexts/LanguageContext";
+import { BRAND, translations } from "../lib/translations";
 
 interface Props {
   project: Project;
@@ -11,6 +13,9 @@ interface Props {
 }
 
 export default function ProjectDetailOverlay({ project, onClose, onPrivateModalOpen }: Props) {
+  const { lang } = useLanguage();
+  const t = translations[lang].projects;
+
   // Close on Escape key
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -54,7 +59,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-50 p-2 text-on-surface-variant hover:text-primary transition-colors bg-surface-container/80 border border-surface-container-highest"
-          aria-label="Close"
+          aria-label={t.close}
         >
           <span className="material-symbols-outlined">close</span>
         </button>
@@ -85,7 +90,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
             {/* Overview */}
             <section className="flex flex-col gap-4">
               <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[1.5rem] leading-[1.3] border-b border-surface-container-highest pb-2">
-                Overview
+                {t.overview}
               </h3>
               <p className="text-on-surface-variant text-lg leading-relaxed">
                 {project.description}
@@ -98,7 +103,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
             {/* Key Specifications */}
             <section className="flex flex-col gap-4">
               <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[1.5rem] leading-[1.3] border-b border-surface-container-highest pb-2">
-                Key Specifications
+                {t.keySpecs}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {project.specs.map((spec) => (
@@ -132,7 +137,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
                   className="w-full bg-primary text-on-primary py-3 px-6 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-transparent hover:text-primary border border-primary transition-all flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-sm">open_in_new</span>
-                  Deploy Live Instance
+                  {t.detailLive}
                 </button>
               ) : (
                 <a
@@ -142,7 +147,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
                   className="w-full bg-primary text-on-primary py-3 px-6 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-transparent hover:text-primary border border-primary transition-all flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-sm">open_in_new</span>
-                  Deploy Live Instance
+                  {t.detailLive}
                 </a>
               )}
               {project.privateRepo ? (
@@ -152,7 +157,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
                   className="w-full bg-transparent text-on-surface border border-surface-container-highest py-3 px-6 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-sm">code</span>
-                  View Source Repository
+                  {t.detailSource}
                 </button>
               ) : (
                 <a
@@ -162,7 +167,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
                   className="w-full bg-transparent text-on-surface border border-surface-container-highest py-3 px-6 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-outlined text-sm">code</span>
-                  View Source Repository
+                  {t.detailSource}
                 </a>
               )}
             </div>
@@ -170,7 +175,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
             {/* Tech Stack */}
             <div className="flex flex-col gap-3">
               <h4 className="font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-on-surface-variant">
-                Architecture Stack
+                {t.stack}
               </h4>
               <div className="flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
@@ -187,7 +192,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
             {/* Metadata */}
             <div className="flex flex-col gap-3 border-t border-surface-container-highest pt-4">
               <div className="flex justify-between items-center">
-                <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface-variant">Status</span>
+                <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface-variant">{t.status}</span>
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-primary" />
                   <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-primary">{project.status}</span>
@@ -208,7 +213,7 @@ export default function ProjectDetailOverlay({ project, onClose, onPrivateModalO
         {/* Modal Footer */}
         <div className="border-t border-surface-container-highest p-4 flex justify-end">
           <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface-variant tracking-widest uppercase">
-            ARCHITECT_OS // PROJECT_DETAILS_VIEW
+            {`${BRAND} // ${t.detailFooter}`}
           </span>
         </div>
       </motion.div>

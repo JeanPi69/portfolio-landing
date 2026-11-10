@@ -76,6 +76,7 @@ export default function ContactSection() {
         <FadeIn direction="up">
           <div>
             <div className="flex flex-col gap-4 mb-8">
+              <p className="font-mono text-xs tracking-widest text-primary">{t.eyebrow}</p>
               <h2 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[2.25rem] leading-[1.2]">
                 {t.sectionTitle}
               </h2>
@@ -98,14 +99,14 @@ export default function ContactSection() {
                 className="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors font-[family-name:var(--font-space-grotesk)] text-sm"
               >
                 <span className="material-symbols-outlined border border-outline-variant p-2">code</span>
-                Github
+                GitHub
               </a>
               <a
                 href="https://www.linkedin.com/in/walter-jean-pierre-huapaya-ch%C3%A1vez/" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors font-[family-name:var(--font-space-grotesk)] text-sm"
               >
                 <span className="material-symbols-outlined border border-outline-variant p-2">group</span>
-                Linkedin
+                LinkedIn
               </a>
             </div>
           </div>
@@ -140,7 +141,7 @@ export default function ContactSection() {
                         />
                       </div>
                       <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface-variant tracking-wide">
-                        root@dev_architect: ~/logs/transmission_success.log
+                        root@jp_huapaya: ~/logs/transmission_success.log
                       </span>
                     </div>
 

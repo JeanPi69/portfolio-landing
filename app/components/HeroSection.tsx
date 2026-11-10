@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "../contexts/LanguageContext";
-import { translations } from "../lib/translations";
+import { DISPLAY_NAME, translations } from "../lib/translations";
 import FadeIn from "./animations/FadeIn";
 
 export default function HeroSection() {
@@ -28,12 +28,12 @@ export default function HeroSection() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold text-xl text-on-background">
-                    Jean Pierre Huapaya
+                    {DISPLAY_NAME}
                   </h2>
                   <div className="flex items-center gap-2">
                     <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
                     <span className="font-[family-name:var(--font-space-grotesk)] text-xs tracking-widest uppercase text-primary">
-                      {t.statusLabel}
+                      {t.role}
                     </span>
                   </div>
                 </div>
@@ -99,10 +99,9 @@ export default function HeroSection() {
                     <span className="text-on-surface-variant text-xs tracking-wider uppercase">
                       {item.label}
                     </span>
-                    <span
-                      className={`text-xs font-bold tracking-wider uppercase ${item.highlight ? "text-primary" : "text-on-surface"}`}
-                      dangerouslySetInnerHTML={{ __html: item.value }}
-                    />
+                    <span className="text-xs font-bold tracking-wider text-right text-on-surface">
+                      {item.value}
+                    </span>
                   </div>
                 ))}
               </div>

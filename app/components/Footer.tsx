@@ -12,8 +12,6 @@ const socialLinks = [
     href: "https://www.linkedin.com/in/walter-jean-pierre-huapaya-ch%C3%A1vez/",
     external: true,
   },
-  { label: "Terminal", icon: "terminal", href: "#contact", external: false },
-  { label: "System_Status", icon: "monitoring", href: "#about", external: false },
 ];
 
 export default function Footer() {
