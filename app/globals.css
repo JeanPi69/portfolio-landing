@@ -96,8 +96,8 @@
 /* ── Base styles ─────────────────────────────────────────── */
 html {
   scroll-behavior: smooth;
-  background-color: #101415;
-  color: #e0e3e5;
+  background-color: var(--color-background);
+  color: var(--color-on-background);
 }
 
 body {
@@ -163,13 +163,8 @@ html.light {
   --color-outline-variant:            #bfc9c1;
 }
 
-/* ── Smooth theme transitions ────────────────────────────── */
-html {
+/* ── Smooth theme transitions (components set their own) ── */
+html,
+body {
   transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-*, *::before, *::after {
-  transition-property: background-color, border-color, color;
-  transition-duration: 0.2s;
-  transition-timing-function: ease;
 }

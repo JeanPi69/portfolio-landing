@@ -1,38 +1,41 @@
-# Walter Jean Pierre Huapaya — Portfolio
+# Jean Pierre Huapaya — Portfolio
 
-Personal portfolio built with Next.js 16, React 19, and Framer Motion. Features a terminal-inspired aesthetic, multi-language support, and a working contact form.
+Personal portfolio built with Next.js 16, React 19, and Framer Motion. Features a terminal-inspired aesthetic, English/Spanish content, and a working contact form.
 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router)
-- **UI:** React 19, Tailwind CSS v4
+- **UI:** React 19, Tailwind CSS v4, lucide-react icons
 - **Animations:** Framer Motion
 - **Email:** Resend
 - **Language:** TypeScript
 
 ## Features
 
-- Matrix intro animation on first load
-- Animated sections: Hero, Skills, Experience, Projects, Exploration, Contact
-- Project detail overlay
-- Multi-language (i18n via context + translations lib)
-- Contact form with server-side email via Resend API
-- Responsive layout
+- Matrix intro animation, once per session and skipped with reduced motion
+- Sections: Hero, Skills, Currently learning, Experience, Projects, Contact
+- Accessible project detail dialog
+- English/Spanish content (`app/lib/translations.ts`)
+- Contact form with server-side validation, honeypot and per-IP rate limit, sent via Resend
+- Content readable without JavaScript
+- Generated Open Graph image (`app/opengraph-image.tsx`)
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20+
 - A [Resend](https://resend.com) account and API key
 
 ### Environment
 
-Create `.env/.env.local`:
+Create `.env.local` in the project root:
 
 ```env
 RESEND_API_KEY=re_your_api_key_here
 ```
+
+Without `RESEND_API_KEY` the contact endpoint answers 500 with a generic message.
 
 ### Run
 
@@ -49,16 +52,27 @@ Open [http://localhost:3000](http://localhost:3000).
 app/
 ├── api/contact/        # Email API route (Resend)
 ├── components/         # UI components & animations
-├── contexts/           # Language context
-├── lib/                # Translations, utilities
+├── contexts/           # Theme and language contexts
+├── lib/                # Translations, contact form limits
 ├── globals.css
 ├── layout.tsx
+├── opengraph-image.tsx
 └── page.tsx
-instrumentation.ts      # Loads env from .env/ subfolder
 ```
 
 ## Deployment
 
-Add `RESEND_API_KEY` in project environment variables.
+Pushing to `master` runs `.github/workflows/deploy.yml`, which connects to the VPS over SSH, builds a fresh copy in `.deploy-build/`, and only if the build succeeds swaps `.next` and runs `pm2 reload` (no downtime while building).
 
-> Once your domain is verified in Resend, update the `to` address in `app/api/contact/route.ts` to your preferred inbox.
+The server needs `git`, `rsync`, Node.js and pm2, and `RESEND_API_KEY` in `/var/www/landing-portfolio/.env.local`.
+
+### GitHub secrets
+
+| Secret        | Description                                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| `VPS_HOST`    | VPS hostname or IP                                                          |
+| `VPS_USER`    | Non-root deploy user with access to `/var/www/landing-portfolio` and pm2    |
+| `VPS_SSH_KEY` | Private SSH key for `VPS_USER`                                              |
+| `SSH_PORT`    | Optional SSH port (defaults to 22)                                          |
+
+> The contact rate limit is in memory, so it assumes a single pm2 instance.

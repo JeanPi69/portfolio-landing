@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "./components/Providers";
+import { translations } from "./lib/translations";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -15,10 +16,26 @@ const inter = Inter({
   weight: ["400", "500", "600"],
 });
 
+const title = "Jean Pierre Huapaya — Frontend Developer (Angular · Ionic)";
+const description = `${translations.en.hero.headline} ${translations.en.hero.headlineAccent}`;
+
 export const metadata: Metadata = {
-  title: "Jean Pierre Huapaya — Frontend Developer (Angular · Ionic)",
-  description:
-    "Frontend Developer building scalable web and mobile applications with Angular and Ionic.",
+  metadataBase: new URL("https://jpierredev.cloud"),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    url: "/",
+    title,
+    description,
+    locale: "en_US",
+    alternateLocale: ["es_PE"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 // Runs before first paint: applies the saved theme (default dark) and flags the
