@@ -65,7 +65,7 @@ app/
 
 ## Deployment
 
-Pushing to `master` runs `.github/workflows/deploy.yml`, which connects to the VPS over SSH, builds a fresh copy in `.deploy-build/`, and only if the build succeeds swaps `.next` and runs `pm2 reload` (no downtime while building).
+Pushing to `master` runs `.github/workflows/deploy.yml`, which connects to the VPS over SSH and builds a fresh copy in `.deploy-build/` into a per-release `.next-<timestamp>` directory. Only if the build succeeds does it move that directory next to the live app, record it in `current-dist` (read by `next.config.ts`, or `NEXT_DIST_DIR`), run `pm2 reload`, and delete older builds (no downtime while building).
 
 The server needs `git`, `rsync`, Node.js and pm2, and the `SMTP_*` variables in `/var/www/landing-portfolio/.env.local`.
 
