@@ -1,9 +1,94 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { NextRequest, NextResponse } from "next/server";
+import { CONTACT_LIMITS, isValidEmail } from "../../lib/contact";
+import { BRAND } from "../../lib/translations";
+
+const CONTACT_TO = "jean@jpierredev.tech";
+
+// Self-hosted mailcow. SMTP_USER is a send-only mailbox and is also the From
+// address, because mailcow only lets a login send as its own mailbox.
+const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+const smtpPort = Number(SMTP_PORT || 465);
+const mailer =
+  SMTP_HOST && SMTP_USER && SMTP_PASS
+    ? nodemailer.createTransport({
+        host: SMTP_HOST,
+        port: smtpPort,
+        // 465 is implicit TLS; any other port must upgrade with STARTTLS
+        secure: smtpPort === 465,
+        requireTLS: smtpPort !== 465,
+        auth: { user: SMTP_USER, pass: SMTP_PASS },
+        // Fail fast instead of holding the request for nodemailer's 2-minute defaults
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 20_000,
+      })
+    : null;
+
+// In-memory rate limit per IP. This works because the app runs as a single
+// pm2 instance; with several instances it would need a shared store.
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const submissionsByIp = new Map<string, number[]>();
+
+// The largest valid payload is ~5.4 KB (field limits + JSON overhead).
+// The reverse proxy should also cap the body (nginx: client_max_body_size).
+const MAX_BODY_BYTES = 16 * 1024;
+
+// x-real-ip goes first: `next start` always fills x-forwarded-for with the socket
+// address when it is missing, so behind a proxy that only sets X-Real-IP every
+// visitor would otherwise share 127.0.0.1.
+function getClientIp(req: NextRequest): string {
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  // Drop expired entries so the map does not grow with every new IP
+  for (const [key, times] of submissionsByIp) {
+    if (times.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) submissionsByIp.delete(key);
+  }
+  const recent = (submissionsByIp.get(ip) ?? []).filter(
+    (t) => now - t < RATE_LIMIT_WINDOW_MS
+  );
+  const limited = recent.length >= RATE_LIMIT_MAX;
+  if (!limited) recent.push(now);
+  submissionsByIp.set(ip, recent);
+  return limited;
+}
+
+type ContactPayload = { name: string; email: string; message: string };
+
+function parsePayload(body: Record<string, unknown>): ContactPayload | null {
+  const { name, email, message } = body;
+  if (typeof name !== "string" || typeof email !== "string" || typeof message !== "string") {
+    return null;
+  }
+  const fields = { name: name.trim(), email: email.trim(), message: message.trim() };
+  if (!fields.name || !fields.email || !fields.message) return null;
+  if (
+    fields.name.length > CONTACT_LIMITS.name ||
+    fields.email.length > CONTACT_LIMITS.email ||
+    fields.message.length > CONTACT_LIMITS.message
+  ) {
+    return null;
+  }
+  if (!isValidEmail(fields.email)) return null;
+  // Strip line breaks so the name cannot inject headers into the subject.
+  return { ...fields, name: fields.name.replace(/[\r\n]+/g, " ") };
+}
 
 function buildEmailHtml(name: string, email: string, message: string): string {
   const escaped = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/\n/g, "<br>");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -26,7 +111,7 @@ function buildEmailHtml(name: string, email: string, message: string): string {
                   <td style="padding-right:8px;"><div style="width:12px;height:12px;background-color:#363a3b;display:inline-block;"></div></td>
                   <td style="padding-right:8px;"><div style="width:12px;height:12px;background-color:#363a3b;display:inline-block;"></div></td>
                   <td style="padding-right:16px;"><div style="width:12px;height:12px;background-color:#4edea3;display:inline-block;"></div></td>
-                  <td style="color:#bbcabf;font-size:11px;letter-spacing:0.05em;">root@dev_architect: ~/logs/transmission_received.log</td>
+                  <td style="color:#bbcabf;font-size:11px;letter-spacing:0.05em;">root@jp_huapaya: ~/logs/transmission_received.log</td>
                 </tr>
               </table>
             </td>
@@ -81,7 +166,7 @@ function buildEmailHtml(name: string, email: string, message: string): string {
           <!-- Footer -->
           <tr>
             <td style="background-color:#0b0f10;padding:16px 32px;border-top:1px solid #3c4a42;text-align:center;">
-              <p style="margin:0;color:#bbcabf;font-size:11px;letter-spacing:0.05em;">DEV_ARCHITECT · Portfolio Contact System</p>
+              <p style="margin:0;color:#bbcabf;font-size:11px;letter-spacing:0.05em;">${BRAND} · Portfolio Contact System</p>
             </td>
           </tr>
 
@@ -94,25 +179,54 @@ function buildEmailHtml(name: string, email: string, message: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  console.log("RESEND_API_KEY:", process.env.RESEND_API_KEY);
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const { name, email, message } = await req.json();
-
-  if (!name || !email || !message) {
-    return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+  if (!mailer) {
+    console.error("Contact form: email service is not configured");
+    return NextResponse.json({ error: "Service unavailable" }, { status: 500 });
   }
 
-  const { error } = await resend.emails.send({
-    from: "Portfolio Contact <noreply@contact.jpierredev.cloud>",
-    to: "jeanpierrehuapaya@gmail.com",
-    replyTo: email,
-    subject: `[Portfolio] New message from ${name}`,
-    html: buildEmailHtml(name, email, message),
-    text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-  });
+  // Reject oversized bodies before buffering them
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+  }
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid fields" }, { status: 400 });
+  }
+  const fields = body as Record<string, unknown>;
+
+  // Honeypot: bots fill the hidden "website" field. Pretend success, send nothing.
+  if (fields.website !== undefined && fields.website !== null && fields.website !== "") {
+    return NextResponse.json({ ok: true });
+  }
+
+  const payload = parsePayload(fields);
+  if (!payload) {
+    return NextResponse.json({ error: "Invalid fields" }, { status: 400 });
+  }
+
+  if (isRateLimited(getClientIp(req))) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
+  const { name, email, message } = payload;
+  try {
+    await mailer.sendMail({
+      from: { name: "Portfolio Contact", address: SMTP_USER! },
+      to: CONTACT_TO,
+      replyTo: email,
+      subject: `[Portfolio] New message from ${name}`,
+      html: buildEmailHtml(name, email, message),
+      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+    });
+  } catch (error) {
+    console.error("Contact form: SMTP error", error);
+    return NextResponse.json({ error: "Send failed" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

@@ -1,37 +1,30 @@
 "use client";
 
-import FadeIn, { StaggerContainer, StaggerItem } from "./animations/FadeIn";
+import { StaggerContainer, StaggerItem } from "./animations/FadeIn";
+import SectionHeader from "./SectionHeader";
+import { Bot, Bug, CodeXml, Layers } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
 
-const icons = ["view_in_ar", "phone_android", "architecture", "speed"];
+// React & Next.js, Frontend Testing, AI-Powered Applications, Software Architecture
+const icons = [CodeXml, Bug, Bot, Layers];
 
 export default function ExplorationSection() {
   const { lang } = useLanguage();
   const t = translations[lang].explorations;
-  const explorations = t.items.map((item, i) => ({ ...item, icon: icons[i] }));
+  const explorations = t.items.map((item, i) => ({ ...item, Icon: icons[i] }));
 
   return (
-    <section className="py-[120px] bg-surface-container-low border-t border-outline-variant">
+    <section className="py-20 md:py-24 bg-surface-container-low border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-        {/* Header */}
-        <FadeIn>
-          <div className="flex flex-col gap-4 mb-16">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[2.25rem] leading-[1.2]">
-              {t.sectionTitle}
-            </h2>
-            <div className="h-px w-24 bg-primary" />
-          </div>
-        </FadeIn>
+        <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 
         {/* Cards */}
         <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" delayStart={0.1}>
           {explorations.map((item) => (
             <StaggerItem key={item.title}>
               <div className="border border-outline-variant bg-surface p-6 flex flex-col items-center text-center gap-4 hover:border-primary transition-colors h-full">
-                <span className="material-symbols-outlined text-4xl text-primary">
-                  {item.icon}
-                </span>
+                <item.Icon className="size-9 text-primary" aria-hidden="true" />
                 <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-lg">
                   {item.title}
                 </h3>

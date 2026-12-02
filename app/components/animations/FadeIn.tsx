@@ -46,6 +46,7 @@ export default function FadeIn({
 
   return (
     <motion.div
+      data-fade
       className={className}
       variants={variants}
       initial="hidden"
@@ -102,8 +103,10 @@ export function StaggerItem({
   direction?: Direction;
 }) {
   const variants = getVariants(direction);
+
   return (
     <motion.div
+      data-fade
       className={className}
       variants={variants}
       transition={{ duration: 0.45, ease: [0.21, 0.47, 0.32, 0.98] }}

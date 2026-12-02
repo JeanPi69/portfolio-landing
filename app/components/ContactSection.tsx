@@ -5,18 +5,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import FadeIn from "./animations/FadeIn";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
+import { CONTACT_LIMITS, isValidEmail } from "../lib/contact";
+import { Check, CodeXml, Mail, RefreshCw, Users } from "lucide-react";
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "success" | "error" | "rate-limited";
 type Errors = { name?: string; email?: string; message?: string };
 
-function validateEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 export default function ContactSection() {
   const { lang } = useLanguage();
   const t = translations[lang].contact;
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
 
@@ -35,7 +34,7 @@ export default function ContactSection() {
     const e: Errors = {};
     if (!form.name.trim()) e.name = t.errorName;
     if (!form.email.trim()) e.email = t.errorEmail;
-    else if (!validateEmail(form.email)) e.email = t.errorEmailInvalid;
+    else if (!isValidEmail(form.email.trim())) e.email = t.errorEmailInvalid;
     if (!form.message.trim()) e.message = t.errorMessage;
     return e;
   }
@@ -54,6 +53,10 @@ export default function ContactSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+      if (res.status === 429) {
+        setStatus("rate-limited");
+        return;
+      }
       if (!res.ok) throw new Error("Send failed");
       setStatus("success");
     } catch {
@@ -62,18 +65,19 @@ export default function ContactSection() {
   };
 
   function handleReset() {
-    setForm({ name: "", email: "", message: "" });
+    setForm({ name: "", email: "", message: "", website: "" });
     setErrors({});
     setStatus("idle");
   }
 
   return (
-    <section id="contact" className="py-[120px] border-t border-outline-variant">
+    <section id="contact" className="py-20 md:py-24 border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: contact info */}
         <FadeIn direction="up">
           <div>
             <div className="flex flex-col gap-4 mb-8">
+              <p className="font-mono text-xs tracking-widest text-primary">{t.eyebrow}</p>
               <h2 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[2.25rem] leading-[1.2]">
                 {t.sectionTitle}
               </h2>
@@ -88,22 +92,22 @@ export default function ContactSection() {
                 href="mailto:jeanpierrehuapaya@gmail.com"
                 className="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors font-[family-name:var(--font-space-grotesk)] text-sm"
               >
-                <span className="material-symbols-outlined border border-outline-variant p-2">mail</span>
+                <Mail className="size-10 border border-outline-variant p-2" aria-hidden="true" />
                 jeanpierrehuapaya@gmail.com
               </a>
               <a
                 href="https://www.github.com/JeanPi69" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors font-[family-name:var(--font-space-grotesk)] text-sm"
               >
-                <span className="material-symbols-outlined border border-outline-variant p-2">code</span>
-                Github
+                <CodeXml className="size-10 border border-outline-variant p-2" aria-hidden="true" />
+                GitHub
               </a>
               <a
                 href="https://www.linkedin.com/in/walter-jean-pierre-huapaya-ch%C3%A1vez/" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-4 text-on-surface-variant hover:text-primary transition-colors font-[family-name:var(--font-space-grotesk)] text-sm"
               >
-                <span className="material-symbols-outlined border border-outline-variant p-2">group</span>
-                Linkedin
+                <Users className="size-10 border border-outline-variant p-2" aria-hidden="true" />
+                LinkedIn
               </a>
             </div>
           </div>
@@ -112,7 +116,7 @@ export default function ContactSection() {
         {/* Right: form / success */}
         <FadeIn direction="up" delay={0.15}>
           <div className="bg-surface-container border border-outline-variant p-8 min-h-[420px] flex flex-col">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {status === "success" ? (
                 <motion.div
                   key="success"
@@ -138,7 +142,7 @@ export default function ContactSection() {
                         />
                       </div>
                       <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface-variant tracking-wide">
-                        root@dev_architect: ~/logs/transmission_success.log
+                        root@jp_huapaya: ~/logs/transmission_success.log
                       </span>
                     </div>
 
@@ -146,7 +150,7 @@ export default function ContactSection() {
                     <div className="p-6 font-[family-name:var(--font-space-grotesk)] text-xs bg-surface">
                       <div className="flex items-center gap-4 mb-6">
                         <div className="w-14 h-14 flex items-center justify-center border-2 border-primary text-primary flex-shrink-0">
-                          <span className="material-symbols-outlined" style={{ fontSize: "28px" }}>check</span>
+                          <Check className="size-7" aria-hidden="true" />
                         </div>
                         <div>
                           <h3 className="font-bold text-primary uppercase tracking-widest text-sm mb-1">
@@ -184,11 +188,8 @@ export default function ContactSection() {
                           transition={{ delay: 0.8 }}
                         >
                           &gt;{" "}
-                          <motion.span
-                            className="inline-block w-2 h-3.5 bg-primary align-middle"
-                            animate={{ opacity: [1, 0, 1] }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                          />
+                          {/* CSS loops stop under reduced motion; framer's opacity loops would not */}
+                          <span className="cursor-blink inline-block w-2 h-3.5 bg-primary align-middle" />
                         </motion.p>
                       </div>
 
@@ -198,7 +199,7 @@ export default function ContactSection() {
                           onClick={handleReset}
                           className="bg-primary text-on-primary font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase px-6 py-3 hover:bg-transparent hover:text-primary border border-primary transition-colors inline-flex items-center gap-2"
                         >
-                          <span className="material-symbols-outlined text-sm">refresh</span>
+                          <RefreshCw className="size-4" aria-hidden="true" />
                           {t.sendAnother}
                         </button>
                       </div>
@@ -227,16 +228,21 @@ export default function ContactSection() {
                     </label>
                     <input
                       id="name"
+                      name="name"
+                      autoComplete="name"
+                      aria-invalid={errors.name ? true : undefined}
+                      aria-describedby={errors.name ? "name-error" : undefined}
                       type="text"
+                      maxLength={CONTACT_LIMITS.name}
                       placeholder={t.placeholderName}
                       value={form.name}
                       onChange={handleChange}
-                      className={`bg-background border-0 border-b focus:outline-none focus:ring-0 px-0 py-2 font-[family-name:var(--font-space-grotesk)] text-sm text-on-background placeholder:text-on-surface-variant/50 transition-colors ${
+                      className={`bg-background border-0 border-b px-0 py-2 font-[family-name:var(--font-space-grotesk)] text-sm text-on-background placeholder:text-on-surface-variant/80 transition-colors ${
                         errors.name ? "border-error" : "border-outline-variant focus:border-primary"
                       }`}
                     />
                     {errors.name && (
-                      <span className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
+                      <span id="name-error" className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
                         {errors.name}
                       </span>
                     )}
@@ -252,16 +258,21 @@ export default function ContactSection() {
                     </label>
                     <input
                       id="email"
+                      name="email"
+                      autoComplete="email"
+                      aria-invalid={errors.email ? true : undefined}
+                      aria-describedby={errors.email ? "email-error" : undefined}
                       type="email"
+                      maxLength={CONTACT_LIMITS.email}
                       placeholder={t.placeholderEmail}
                       value={form.email}
                       onChange={handleChange}
-                      className={`bg-background border-0 border-b focus:outline-none focus:ring-0 px-0 py-2 font-[family-name:var(--font-space-grotesk)] text-sm text-on-background placeholder:text-on-surface-variant/50 transition-colors ${
+                      className={`bg-background border-0 border-b px-0 py-2 font-[family-name:var(--font-space-grotesk)] text-sm text-on-background placeholder:text-on-surface-variant/80 transition-colors ${
                         errors.email ? "border-error" : "border-outline-variant focus:border-primary"
                       }`}
                     />
                     {errors.email && (
-                      <span className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
+                      <span id="email-error" className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
                         {errors.email}
                       </span>
                     )}
@@ -277,40 +288,47 @@ export default function ContactSection() {
                     </label>
                     <textarea
                       id="message"
+                      name="message"
+                      aria-invalid={errors.message ? true : undefined}
+                      aria-describedby={errors.message ? "message-error" : undefined}
                       rows={4}
+                      maxLength={CONTACT_LIMITS.message}
                       placeholder={t.placeholderMessage}
                       value={form.message}
                       onChange={handleChange}
-                      className={`bg-background border-0 border-b focus:outline-none focus:ring-0 px-0 py-2 font-[family-name:var(--font-space-grotesk)] text-sm text-on-background placeholder:text-on-surface-variant/50 transition-colors resize-none ${
+                      className={`bg-background border-0 border-b px-0 py-2 font-[family-name:var(--font-space-grotesk)] text-sm text-on-background placeholder:text-on-surface-variant/80 transition-colors resize-none ${
                         errors.message ? "border-error" : "border-outline-variant focus:border-primary"
                       }`}
                     />
                     {errors.message && (
-                      <span className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
+                      <span id="message-error" className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
                         {errors.message}
                       </span>
                     )}
                   </div>
 
-                  {status === "error" && (
-                    <p className="text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide -mb-2">
-                      {t.errorSend ?? "Transmission failed. Try again."}
-                    </p>
-                  )}
+                  {/* Honeypot: hidden from people, filled by bots */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="website">Website</label>
+                    <input
+                      id="website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={handleChange}
+                    />
+                  </div>
+
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    className="bg-primary text-on-primary px-8 py-4 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary-fixed transition-colors self-start inline-flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="bg-primary text-on-primary px-8 py-4 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary/85 transition-colors self-start inline-flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {status === "submitting" ? (
                       <>
-                        <motion.span
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-                          className="material-symbols-outlined text-sm"
-                        >
-                          sync
-                        </motion.span>
+                        <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
                         {t.submitSending}
                       </>
                     ) : (
@@ -320,6 +338,16 @@ export default function ContactSection() {
                 </motion.form>
               )}
             </AnimatePresence>
+
+            {/* Always mounted so screen readers announce success and send errors */}
+            <div aria-live="polite" aria-atomic="true">
+              {status === "success" && <p className="sr-only">{t.successTitle}</p>}
+              {(status === "error" || status === "rate-limited") && (
+                <p className="mt-4 text-xs text-error font-[family-name:var(--font-space-grotesk)] tracking-wide">
+                  {status === "rate-limited" ? t.errorRateLimit : t.errorSend}
+                </p>
+              )}
+            </div>
           </div>
         </FadeIn>
       </div>

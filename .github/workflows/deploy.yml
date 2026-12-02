@@ -6,6 +6,11 @@ on:
       - master
   workflow_dispatch:
 
+# Never run two deploys at once: they share .deploy-build on the server
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -14,14 +19,44 @@ jobs:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: 72.61.62.91
-          username: root
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
           script: |
-            cd /var/www/landing-portfolio
-            git pull origin master
+            set -eu
+            APP_DIR=/var/www/landing-portfolio
+            # Build inside APP_DIR so the final rename stays on the same filesystem
+            BUILD_DIR="$APP_DIR/.deploy-build"
+            # Each release gets its own build directory (read by next.config.ts), so the
+            # running process never sees the new build until pm2 restarts it
+            DIST=".next-$(date +%Y%m%d%H%M%S)"
+            rm -rf "$BUILD_DIR"
+            trap 'rm -rf "$BUILD_DIR"' EXIT
+
+            # 1. Build a fresh copy while the live app keeps serving
+            cd "$APP_DIR"
+            git fetch origin master
+            rsync -a --exclude node_modules --exclude '/.next*' --exclude /current-dist --exclude .deploy-build "$APP_DIR"/ "$BUILD_DIR"/
+            cd "$BUILD_DIR"
+            git reset --hard origin/master
             npm ci
-            npm run build
-            pm2 restart landing-portfolio --update-env
+            NEXT_DIST_DIR="$DIST" npm run build
+
+            # 2. Build succeeded: update the live directory next to the running build
+            cd "$APP_DIR"
+            git reset --hard origin/master
+            rsync -a --delete "$BUILD_DIR/node_modules/" "$APP_DIR/node_modules/"
+            mv "$BUILD_DIR/$DIST" "$APP_DIR/$DIST"
+            # Pointer read by next.config.ts at startup, for starts without NEXT_DIST_DIR
+            # (the running process read its config already, so it is not affected)
+            echo "$DIST" > "$APP_DIR/current-dist.tmp"
+            mv "$APP_DIR/current-dist.tmp" "$APP_DIR/current-dist"
+
+            # 3. Restart on the new build; --update-env stores NEXT_DIST_DIR in pm2,
+            #    and pm2 save keeps it for resurrect after a server reboot
+            NEXT_DIST_DIR="$DIST" pm2 reload landing-portfolio --update-env
             pm2 save
+
+            # 4. Remove previous builds (including the legacy .next) once nothing serves them
+            find "$APP_DIR" -mindepth 1 -maxdepth 1 -name '.next*' ! -name "$DIST" -exec rm -rf {} +

@@ -1,318 +1,305 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import FadeIn, { StaggerContainer, StaggerItem } from "./animations/FadeIn";
+import { Fragment, useCallback, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence } from "framer-motion";
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  Building2,
+  CalendarDays,
+  Camera,
+  ChartColumn,
+  CodeXml,
+  ExternalLink,
+  EyeOff,
+  FileText,
+  Languages,
+  Layers,
+  Lock,
+  MapPin,
+  Monitor,
+  Package,
+  Radio,
+  Search,
+  Shield,
+  UserCog,
+  Wallet,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
+import { StaggerContainer, StaggerItem } from "./animations/FadeIn";
 import ProjectDetailOverlay from "./ProjectDetailOverlay";
-import PrivateAccessModal from "./PrivateAccessModal";
+import SectionHeader from "./SectionHeader";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
 
-const filters = ["All", "React", "NextJS", "TypeScript", "Angular"];
-
 export type Project = {
+  // Anchor id (#project-<slug>) used by the experience timeline
+  slug: string;
+  // Mobile apps without screenshots show a phone outline in the placeholder
+  mobile?: boolean;
   title: string;
   category: string;
   description: string;
   fullDescription: string;
-  image: string;
-  imageAlt: string;
-  tags: string[];
-  filter: string[];
-  specs: { icon: string; title: string; description: string }[];
-  githubUrl: string;
-  liveUrl: string;
+  // Without an image the card shows a placeholder (screenshots kept private)
+  image?: string;
+  imageAlt?: string;
+  tags: readonly string[];
+  specs: { icon: LucideIcon; title: string; description: string }[];
+  githubUrl?: string;
+  liveUrl?: string;
   status: string;
-  version: string;
-  privateRepo?: boolean;
 };
 
+// Same order as projectList in translations.ts (both languages).
 const projectsMeta = [
   {
-    image:       "/projects/alta-montana-erp.webp",
-    tags:        ["Angular", "TypeScript", "RxJS", "REST API", "ERP", "Business Management"],
-    filter:      ["Angular", "TypeScript"],
-    specIcons:   ["user_attributes", "package", "build", "receipt"],
-    githubUrl:   "#",
-    liveUrl:     "#",
-    version:     "v1.0.0",
-    privateRepo: true,
+    slug:      "crm",
+    image:     "/projects/mini-personal-crm.webp",
+    specIcons: [Shield, Workflow, Layers, ChartColumn],
+    githubUrl: "https://github.com/JeanPi69/mini-personal-crm",
+    liveUrl:   "https://mini-crm.jpierredev.tech",
   },
   {
-    image:       "/projects/gestores-empresas.webp",
-    tags:        ["NextJS", "TypeScript", "React", "Responsive Design", "SEO", "Business Website", "Corporate Platform"],
-    filter:      ["NextJS", "React", "TypeScript"],
-    specIcons:   ["corporate_fare", "user_attributes", "monitor", "search"],
-    githubUrl:   "#",
-    liveUrl:     "https://gestoresempresas.com/",
-    version:     "v1.0.0",
-    privateRepo: true,
+    slug:      "billex",
+    mobile:    true,
+    specIcons: [UserCog, ArrowLeftRight, Radio, ChartColumn],
   },
   {
-    image:      "/projects/mini-personal-crm.webp",
-    tags:       ["Angular 20", "TypeScript", "RxJS", "JWT Auth", "TailwindCSS", "CRM"],
-    filter:     ["Angular", "TypeScript"],
-    specIcons:  ["shield", "flowchart", "architecture", "bar_chart"],
-    githubUrl:  "https://github.com/JeanPi69/mini-personal-crm",
-    liveUrl:    "https://mini-crm.jpierredev.cloud",
-    version:    "v1.0.0",
+    slug:      "skinalliance",
+    mobile:    true,
+    specIcons: [CalendarDays, MapPin, Camera, Languages],
   },
-];
+  {
+    slug:      "gestores",
+    image:     "/projects/gestores-empresas.webp",
+    specIcons: [Building2, UserCog, Monitor, Search],
+    liveUrl:   "https://gestoresempresas.com/",
+  },
+  {
+    slug:      "alta-montana",
+    image:     "/projects/alta-montana-erp.webp",
+    specIcons: [Building2, Wallet, FileText, Package],
+  },
+] as const;
+
+const CARD_IMAGE_SIZES = "(min-width: 1280px) 592px, (min-width: 1024px) 50vw, 100vw";
+
+const linkBase =
+  "relative z-10 w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2";
+
+/** Non-interactive notices for projects without public code or demo. */
+export function PrivateNotices({ project, className = "" }: { project: Project; className?: string }) {
+  const { lang } = useLanguage();
+  const t = translations[lang].projects;
+  const badge =
+    "inline-flex items-center gap-2 border border-dashed border-outline-variant px-3 py-2 font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface-variant";
+
+  return (
+    <>
+      {!project.githubUrl && (
+        <span className={`${badge} ${className}`}>
+          <Lock className="size-3.5" aria-hidden="true" />
+          {t.privateCode}
+        </span>
+      )}
+      {!project.liveUrl && (
+        <span className={`${badge} ${className}`}>
+          <EyeOff className="size-3.5" aria-hidden="true" />
+          {t.noPublicDemo}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** Project screenshot, or a terminal-style spec sheet when screenshots stay private. */
+export function ProjectImage({
+  project,
+  sizes,
+  className = "",
+}: {
+  project: Project;
+  sizes: string;
+  className?: string;
+}) {
+  const { lang } = useLanguage();
+  const t = translations[lang].projects;
+
+  if (!project.image) {
+    const rows = [
+      { key: t.previewType, value: project.category },
+      { key: t.stack, value: project.tags.slice(0, 3).join(" · ") },
+      { key: t.status, value: project.status },
+    ];
+    return (
+      <div
+        role="img"
+        aria-label={t.noPreview}
+        className="absolute inset-0 geometric-bg bg-surface-container-lowest flex items-center justify-center gap-8 px-8"
+      >
+        {project.mobile && (
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex flex-col gap-2 w-24 h-44 shrink-0 rounded-[1.25rem] border-2 border-outline-variant bg-surface-container p-3"
+          >
+            <span className="mx-auto mb-2 h-1 w-8 rounded-full bg-outline-variant" />
+            <span className="h-2 w-3/4 bg-primary/70" />
+            <span className="h-2 w-full bg-outline-variant" />
+            <span className="h-2 w-5/6 bg-outline-variant" />
+            <span className="mt-auto h-6 w-full border border-primary/60" />
+          </div>
+        )}
+        <div aria-hidden="true" className="font-mono text-xs leading-relaxed min-w-0">
+          <p className="text-primary mb-3">$ cat {project.slug}.app</p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+            {rows.map((row) => (
+              <Fragment key={row.key}>
+                <dt className="text-on-surface-variant lowercase">{row.key}</dt>
+                <dd className="text-on-surface">{row.value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          <p className="mt-3 text-on-surface-variant">{"// "}{t.noPreview}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={project.image}
+      alt={project.imageAlt ?? ""}
+      fill
+      sizes={sizes}
+      className={`object-cover ${className}`}
+    />
+  );
+}
 
 export default function ProjectsSection() {
   const { lang } = useLanguage();
   const t = translations[lang].projects;
-  const projects: Project[] = t.projectList.map((p, i) => ({
-    ...p,
-    ...projectsMeta[i],
-    specs: p.specs.map((s, j) => ({ ...s, icon: projectsMeta[i].specIcons[j] })),
-  }));
-  const [activeFilter, setActiveFilter] = useState("All");
+  const projects: Project[] = t.projectList.map((p, i) => {
+    const { specIcons, ...meta } = projectsMeta[i];
+    return {
+      ...p,
+      ...meta,
+      specs: p.specs.map((s, j) => ({ ...s, icon: specIcons[j] })),
+    };
+  });
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [activeModal, setActiveModal] = useState<"private-repo" | "private-live" | null>(null);
+  // The button that opened the detail, so focus can return to it on close
+  const openerRef = useRef<HTMLButtonElement | null>(null);
 
-  const filtered =
-    activeFilter === "All"
-      ? projects
-      : projects.filter((p) => p.filter.includes(activeFilter));
+  function openDetails(project: Project, opener: HTMLButtonElement) {
+    openerRef.current = opener;
+    setSelectedProject(project);
+  }
+
+  // Stable reference so the dialog's key listener is not re-subscribed on every render
+  const closeDetails = useCallback(() => setSelectedProject(null), []);
 
   return (
-    <section id="projects" className="py-[120px] bg-surface-container-low">
+    <section id="projects" className="py-20 md:py-24 bg-surface-container-low">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
-        {/* Header */}
-        <FadeIn>
-          <div className="flex flex-col gap-4 mb-16">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[2.25rem] leading-[1.2]">
-              {t.sectionTitle}
-            </h2>
-            <div className="h-px w-24 bg-primary" />
-          </div>
-        </FadeIn>
+        <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 
-        {/* Filter bar */}
-        <FadeIn delay={0.1}>
-          <div className="flex flex-wrap gap-4 mb-12 border-b border-outline-variant pb-4">
-            {filters.map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setActiveFilter(filter)}
-                className={`font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase border-b-2 pb-2 px-2 transition-all ${
-                  activeFilter === filter
-                    ? "text-primary border-primary"
-                    : "text-on-surface-variant border-transparent hover:text-primary hover:border-primary/50"
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-        </FadeIn>
-
-        {/* Grid or Empty State */}
-        <AnimatePresence mode="wait">
-          {filtered.length === 0 ? (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="flex flex-col items-center justify-center min-h-[500px] border border-outline-variant bg-surface-container-low/50 relative overflow-hidden group mb-12"
-              style={{
-                backgroundImage:
-                  "radial-gradient(#86948a 1px, transparent 1px)",
-                backgroundSize: "24px 24px",
-              }}
-            >
-              <div className="relative z-10 flex flex-col items-center text-center px-8">
-                {/* Icon with scan animation */}
-                <div className="mb-8 relative w-[120px] h-[120px] flex items-center justify-center">
-                  <span
-                    className="material-symbols-outlined text-surface-variant group-hover:text-outline transition-colors duration-500"
-                    style={{
-                      fontSize: "120px",
-                      fontVariationSettings:
-                        "'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 48",
-                    }}
-                  >
-                    database_off
-                  </span>
-                  <motion.div
-                    className="absolute left-0 w-full h-[2px] bg-primary/50 blur-[1px]"
-                    animate={{ top: ["0%", "100%", "0%"] }}
-                    transition={{
-                      duration: 3,
-                      ease: "easeInOut",
-                      repeat: Infinity,
-                    }}
-                  />
-                </div>
-
-                <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-surface text-[1.5rem] leading-[1.3] mb-4 uppercase tracking-wide">
-                  {t.emptyTitle}
-                </h3>
-                <p className="text-on-surface-variant text-base leading-relaxed max-w-md mb-8">
-                  Query for{" "}
-                  <span className="font-[family-name:var(--font-space-grotesk)] text-sm text-primary tracking-widest">
-                    tag=&quot;{activeFilter}&quot;
-                  </span>{" "}
-                  yielded no architectural constructs within the current
-                  repository parameters.
-                </p>
-
-                <button
-                  onClick={() => setActiveFilter("All")}
-                  className="border border-outline-variant text-on-surface px-6 py-3 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2"
+        <StaggerContainer className="grid grid-cols-1 lg:grid-cols-2 gap-6" delayStart={0.05}>
+          {projects.map((project, i) => {
+            const featured = i === 0;
+            return (
+              <StaggerItem key={project.title} className={featured ? "lg:col-span-2" : undefined}>
+                <article
+                  id={`project-${project.slug}`}
+                  className={`scroll-mt-24 relative border border-outline-variant bg-surface-container group flex flex-col h-full hover:border-primary/50 transition-colors ${
+                    featured ? "lg:flex-row" : ""
+                  }`}
                 >
-                  <span className="material-symbols-outlined text-[18px]">
-                    refresh
-                  </span>
-                  {t.resetQuery}
-                </button>
-              </div>
+                  {/* Image */}
+                  <div
+                    className={`relative h-64 overflow-hidden border-outline-variant ${
+                      featured ? "border-b lg:border-b-0 lg:border-r lg:w-1/2 lg:h-auto lg:min-h-[360px]" : "border-b"
+                    }`}
+                  >
+                    <ProjectImage
+                      project={project}
+                      sizes={CARD_IMAGE_SIZES}
+                      className="transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
 
-              {/* Technical decoration */}
-              <div className="absolute bottom-4 left-4 font-[family-name:var(--font-space-grotesk)] text-[10px] text-outline-variant opacity-50">
-                {t.statusLabel}
-                <br />
-                EXEC_TIME: 0.042ms
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={`grid-${activeFilter}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <StaggerContainer
-                className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12"
-                delayStart={0.05}
-              >
-                {filtered.map((project) => (
-                  <StaggerItem key={project.title}>
-                    <div
-                      className="border border-outline-variant bg-surface-container group flex flex-col h-full cursor-pointer hover:border-primary/50 transition-colors"
-                      onClick={() => setSelectedProject(project)}
-                    >
-                      {/* Image */}
-                      <div className="h-64 border-b border-outline-variant overflow-hidden relative">
-                        <div className="absolute inset-0 bg-background/50 group-hover:bg-transparent transition-colors z-10" />
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={project.image}
-                          alt={project.imageAlt}
-                          className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
-                        />
-                      </div>
+                  {/* Content */}
+                  <div className={`p-8 flex flex-col flex-grow ${featured ? "lg:w-1/2" : ""}`}>
+                    <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[1.5rem] leading-[1.3] mb-4">
+                      {project.title}
+                    </h3>
+                    <p className="text-on-surface-variant text-base leading-relaxed mb-6 flex-grow">
+                      {project.description}
+                    </p>
 
-                      {/* Content */}
-                      <div className="p-8 flex flex-col flex-grow">
-                        <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-on-background text-[1.5rem] leading-[1.3] mb-4">
-                          {project.title}
-                        </h3>
-                        <p className="text-on-surface-variant text-base leading-relaxed mb-6 flex-grow">
-                          {project.description}
-                        </p>
-
-                        {/* Tags */}
-                        <div className="flex flex-wrap gap-2 mb-8">
-                          {project.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="border border-outline-variant px-2 py-1 font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex gap-4 mt-auto">
-                          {project.liveUrl === "#" ? (
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); setActiveModal("private-live"); }}
-                              className="border border-primary text-primary px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary hover:text-on-primary transition-colors inline-flex items-center gap-2"
-                            >
-                              <span className="material-symbols-outlined text-sm">open_in_new</span>
-                              {t.liveDeploy}
-                            </button>
-                          ) : (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="border border-primary text-primary px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary hover:text-on-primary transition-colors inline-flex items-center gap-2"
-                            >
-                              <span className="material-symbols-outlined text-sm">open_in_new</span>
-                              {t.liveDeploy}
-                            </a>
-                          )}
-                          {project.privateRepo ? (
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); setActiveModal("private-repo"); }}
-                              className="border border-outline-variant text-on-background px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-on-background transition-colors inline-flex items-center gap-2"
-                            >
-                              <span className="material-symbols-outlined text-sm">code</span>
-                              {t.source}
-                            </button>
-                          ) : (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="border border-outline-variant text-on-background px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-on-background transition-colors inline-flex items-center gap-2"
-                            >
-                              <span className="material-symbols-outlined text-sm">code</span>
-                              {t.source}
-                            </a>
-                          )}
-                        </div>
-                      </div>
+                    {/* Tags */}
+                    <div className="flex flex-wrap gap-2 mb-8">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="border border-outline-variant px-2 py-1 font-[family-name:var(--font-space-grotesk)] text-xs text-on-surface"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
-                  </StaggerItem>
-                ))}
-              </StaggerContainer>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
-        {/* Load more — only when projects are visible */}
-        {filtered.length > 4 && (
-          <div className="flex justify-center">
-            <button className="border border-outline-variant text-on-background px-8 py-4 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-2">
-              {t.loadMore}
-              <span className="material-symbols-outlined text-sm">
-                expand_more
-              </span>
-            </button>
-          </div>
-        )}
+                    {/* Actions */}
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 mt-auto">
+                      {/* Stretched button: its ::after covers the whole card, so clicking anywhere opens the detail */}
+                      <button
+                        type="button"
+                        onClick={(e) => openDetails(project, e.currentTarget)}
+                        className="w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2 bg-primary text-on-primary border border-primary hover:bg-primary/85 after:absolute after:inset-0 after:content-['']"
+                      >
+                        {t.viewDetails}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </button>
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`${linkBase} border border-primary text-primary hover:bg-primary hover:text-on-primary`}
+                        >
+                          <ExternalLink className="size-4" aria-hidden="true" />
+                          {t.liveDeploy}
+                        </a>
+                      )}
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`${linkBase} border border-outline-variant text-on-background hover:border-on-background`}
+                        >
+                          <CodeXml className="size-4" aria-hidden="true" />
+                          {t.source}
+                        </a>
+                      )}
+                      <PrivateNotices project={project} />
+                    </div>
+                  </div>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerContainer>
       </div>
 
       {/* Project Detail Overlay */}
-      <AnimatePresence>
+      {/* Return focus only after the exit animation, when the dialog's focus trap is gone */}
+      <AnimatePresence onExitComplete={() => openerRef.current?.focus()}>
         {selectedProject && (
-          <ProjectDetailOverlay
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-            onPrivateModalOpen={(type) => setActiveModal(type)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Private access modals */}
-      <AnimatePresence>
-        {activeModal && (
-          <PrivateAccessModal
-            type={activeModal}
-            onClose={() => setActiveModal(null)}
-          />
+          <ProjectDetailOverlay project={selectedProject} onClose={closeDetails} />
         )}
       </AnimatePresence>
     </section>

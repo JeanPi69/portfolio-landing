@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-*/
+/current-dist
+/.deploy-build/
 /out/
 
 # production

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useTheme } from "../contexts/ThemeContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { AnimatePresence, motion } from "framer-motion";
-import { translations } from "../lib/translations";
+import { CodeXml, Menu, Moon, Sun, X } from "lucide-react";
+import { BRAND, translations } from "../lib/translations";
 
 const sectionIds = ["about", "skills", "experience", "projects", "contact"];
 
@@ -51,6 +52,16 @@ export default function NavBar() {
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
+  /* ── Close mobile menu with Escape ── */
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [mobileOpen]);
+
   /* ── Close mobile menu on resize ── */
   useEffect(() => {
     const handler = () => {
@@ -63,8 +74,9 @@ export default function NavBar() {
   function handleNavClick(href: string) {
     setMobileOpen(false);
     // Small delay so AnimatePresence can close overlay before scroll
+    // Default behavior follows the CSS scroll-behavior, which is off for reduced motion
     setTimeout(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector(href)?.scrollIntoView();
     }, 150);
   }
 
@@ -84,7 +96,7 @@ export default function NavBar() {
             onClick={(e) => { e.preventDefault(); handleNavClick("#about"); }}
             className="font-[family-name:var(--font-space-grotesk)] font-black text-sm tracking-widest uppercase text-primary"
           >
-            DEV_ARCHITECT
+            {BRAND}
           </a>
 
           {/* Desktop nav links */}
@@ -97,6 +109,7 @@ export default function NavBar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                  aria-current={isActive ? "location" : undefined}
                   className={`relative text-sm font-[family-name:var(--font-space-grotesk)] tracking-wide transition-colors ${
                     isActive ? "text-primary" : "text-on-surface-variant hover:text-primary"
                   }`}
@@ -120,6 +133,8 @@ export default function NavBar() {
               {(["en", "es"] as const).map((l) => (
                 <button
                   key={l}
+                  type="button"
+                  aria-pressed={lang === l}
                   onClick={() => setLang(l)}
                   className={`px-3 py-1 text-xs font-[family-name:var(--font-space-grotesk)] font-bold tracking-widest uppercase transition-colors ${
                     lang === l
@@ -134,32 +149,42 @@ export default function NavBar() {
 
             {/* Theme toggle */}
             <button
-              aria-label="Toggle theme"
+              type="button"
+              aria-label={t.toggleTheme}
               onClick={toggleTheme}
               className="text-on-surface-variant hover:text-primary transition-colors"
             >
-              <span className="material-symbols-outlined text-xl">
-                {theme === "dark" ? "light_mode" : "dark_mode"}
-              </span>
+              {theme === "dark" ? (
+                <Sun className="size-5" aria-hidden="true" />
+              ) : (
+                <Moon className="size-5" aria-hidden="true" />
+              )}
             </button>
 
-            <button
-              aria-label="GitHub"
-              onClick={() => window.open("https://www.github.com/JeanPi69", "_blank")}
+            <a
+              href="https://www.github.com/JeanPi69"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.githubProfile}
               className="hidden sm:block text-on-surface-variant hover:text-primary transition-colors"
             >
-              <span className="material-symbols-outlined text-xl">code</span>
-            </button>
+              <CodeXml className="size-5" aria-hidden="true" />
+            </a>
 
             {/* Mobile hamburger */}
             <button
-              aria-label="Open menu"
+              type="button"
+              aria-label={mobileOpen ? t.closeMenu : t.openMenu}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
               onClick={() => setMobileOpen((v) => !v)}
               className="flex md:hidden text-on-surface-variant hover:text-primary transition-colors"
             >
-              <span className="material-symbols-outlined text-xl">
-                {mobileOpen ? "close" : "menu"}
-              </span>
+              {mobileOpen ? (
+                <X className="size-5" aria-hidden="true" />
+              ) : (
+                <Menu className="size-5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -170,6 +195,7 @@ export default function NavBar() {
         {mobileOpen && (
           <motion.div
             key="mobile-menu"
+            id="mobile-menu"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -184,6 +210,7 @@ export default function NavBar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                  aria-current={isActive ? "location" : undefined}
                   className={`font-[family-name:var(--font-space-grotesk)] text-xl font-bold tracking-widest uppercase border-b border-outline-variant pb-4 transition-colors ${
                     isActive ? "text-primary" : "text-on-background hover:text-primary"
                   }`}
@@ -197,6 +224,8 @@ export default function NavBar() {
               {(["en", "es"] as const).map((l) => (
                 <button
                   key={l}
+                  type="button"
+                  aria-pressed={lang === l}
                   onClick={() => setLang(l)}
                   className={`px-4 py-2 text-xs font-[family-name:var(--font-space-grotesk)] font-bold tracking-widest uppercase transition-colors ${
                     lang === l
