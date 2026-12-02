@@ -1,11 +1,29 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { NextRequest, NextResponse } from "next/server";
 import { CONTACT_LIMITS, isValidEmail } from "../../lib/contact";
 import { BRAND } from "../../lib/translations";
 
-const resend = process.env.RESEND_API_KEY
-  ? new Resend(process.env.RESEND_API_KEY)
-  : null;
+const CONTACT_TO = "jean@jpierredev.tech";
+
+// Self-hosted mailcow. SMTP_USER is a send-only mailbox and is also the From
+// address, because mailcow only lets a login send as its own mailbox.
+const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+const smtpPort = Number(SMTP_PORT || 465);
+const mailer =
+  SMTP_HOST && SMTP_USER && SMTP_PASS
+    ? nodemailer.createTransport({
+        host: SMTP_HOST,
+        port: smtpPort,
+        // 465 is implicit TLS; any other port must upgrade with STARTTLS
+        secure: smtpPort === 465,
+        requireTLS: smtpPort !== 465,
+        auth: { user: SMTP_USER, pass: SMTP_PASS },
+        // Fail fast instead of holding the request for nodemailer's 2-minute defaults
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 20_000,
+      })
+    : null;
 
 // In-memory rate limit per IP. This works because the app runs as a single
 // pm2 instance; with several instances it would need a shared store.
@@ -161,7 +179,7 @@ function buildEmailHtml(name: string, email: string, message: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  if (!resend) {
+  if (!mailer) {
     console.error("Contact form: email service is not configured");
     return NextResponse.json({ error: "Service unavailable" }, { status: 500 });
   }
@@ -197,17 +215,17 @@ export async function POST(req: NextRequest) {
   }
 
   const { name, email, message } = payload;
-  const { error } = await resend.emails.send({
-    from: "Portfolio Contact <noreply@contact.jpierredev.cloud>",
-    to: "jeanpierrehuapaya@gmail.com",
-    replyTo: email,
-    subject: `[Portfolio] New message from ${name}`,
-    html: buildEmailHtml(name, email, message),
-    text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-  });
-
-  if (error) {
-    console.error("Contact form: Resend error", error);
+  try {
+    await mailer.sendMail({
+      from: { name: "Portfolio Contact", address: SMTP_USER! },
+      to: CONTACT_TO,
+      replyTo: email,
+      subject: `[Portfolio] New message from ${name}`,
+      html: buildEmailHtml(name, email, message),
+      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+    });
+  } catch (error) {
+    console.error("Contact form: SMTP error", error);
     return NextResponse.json({ error: "Send failed" }, { status: 500 });
   }
 

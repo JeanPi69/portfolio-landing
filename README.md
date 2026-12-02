@@ -25,17 +25,20 @@ Personal portfolio built with Next.js 16, React 19, and Framer Motion. Features 
 ### Prerequisites
 
 - Node.js 20+
-- A [Resend](https://resend.com) account and API key
+- An SMTP mailbox to send the contact form from (production uses a send-only mailbox on the self-hosted mailcow)
 
 ### Environment
 
 Create `.env.local` in the project root:
 
 ```env
-RESEND_API_KEY=re_your_api_key_here
+SMTP_HOST=mail.jpierredev.tech
+SMTP_PORT=465
+SMTP_USER=noreply@jpierredev.tech
+SMTP_PASS=your_mailbox_password
 ```
 
-Without `RESEND_API_KEY` the contact endpoint answers 500 with a generic message.
+Port 465 uses implicit TLS; any other port must offer STARTTLS. `SMTP_USER` is also the From address, and messages are delivered to `jean@jpierredev.tech` with Reply-To set to the visitor. Without `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` the contact endpoint answers 500 with a generic message.
 
 ### Run
 
@@ -50,7 +53,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 app/
-├── api/contact/        # Email API route (Resend)
+├── api/contact/        # Email API route (SMTP via nodemailer)
 ├── components/         # UI components & animations
 ├── contexts/           # Theme and language contexts
 ├── lib/                # Translations, contact form limits
@@ -64,7 +67,7 @@ app/
 
 Pushing to `master` runs `.github/workflows/deploy.yml`, which connects to the VPS over SSH, builds a fresh copy in `.deploy-build/`, and only if the build succeeds swaps `.next` and runs `pm2 reload` (no downtime while building).
 
-The server needs `git`, `rsync`, Node.js and pm2, and `RESEND_API_KEY` in `/var/www/landing-portfolio/.env.local`.
+The server needs `git`, `rsync`, Node.js and pm2, and the `SMTP_*` variables in `/var/www/landing-portfolio/.env.local`.
 
 ### GitHub secrets
 
