@@ -20,7 +20,7 @@ const title = "Jean Pierre Huapaya — Frontend Developer (Angular · Ionic)";
 const description = `${translations.en.hero.headline} ${translations.en.hero.headlineAccent}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jpierredev.cloud"),
+  metadataBase: new URL("https://jpierredev.tech"),
   title,
   description,
   openGraph: {

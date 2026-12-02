@@ -60,7 +60,7 @@ const projectsMeta = [
     image:     "/projects/mini-personal-crm.webp",
     specIcons: [Shield, Workflow, Layers, ChartColumn],
     githubUrl: "https://github.com/JeanPi69/mini-personal-crm",
-    liveUrl:   "https://mini-crm.jpierredev.cloud",
+    liveUrl:   "https://mini-crm.jpierredev.tech",
   },
   {
     slug:      "billex",
