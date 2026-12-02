@@ -18,7 +18,7 @@ Personal portfolio built with Next.js 16, React 19, and Framer Motion. Features 
 - English/Spanish content (`app/lib/translations.ts`)
 - Contact form with server-side validation, honeypot and per-IP rate limit, sent over SMTP
 - Content readable without JavaScript
-- Generated Open Graph image (`app/opengraph-image.tsx`)
+- Open Graph image (`app/opengraph-image.png`, 1200×630)
 
 ## Getting Started
 
@@ -59,7 +59,7 @@ app/
 ├── lib/                # Translations, contact form limits
 ├── globals.css
 ├── layout.tsx
-├── opengraph-image.tsx
+├── opengraph-image.png
 └── page.tsx
 ```
 
