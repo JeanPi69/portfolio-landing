@@ -18,6 +18,8 @@ function liveDistDir() {
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || liveDistDir(),
+  // Do not advertise the framework in every response.
+  poweredByHeader: false,
 };
 
 export default nextConfig;
