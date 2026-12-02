@@ -7,7 +7,7 @@ Personal portfolio built with Next.js 16, React 19, and Framer Motion. Features 
 - **Framework:** Next.js 16 (App Router)
 - **UI:** React 19, Tailwind CSS v4, lucide-react icons
 - **Animations:** Framer Motion
-- **Email:** Resend
+- **Email:** SMTP (nodemailer) to a self-hosted mailcow
 - **Language:** TypeScript
 
 ## Features
@@ -16,7 +16,7 @@ Personal portfolio built with Next.js 16, React 19, and Framer Motion. Features 
 - Sections: Hero, Skills, Currently learning, Experience, Projects, Contact
 - Accessible project detail dialog
 - English/Spanish content (`app/lib/translations.ts`)
-- Contact form with server-side validation, honeypot and per-IP rate limit, sent via Resend
+- Contact form with server-side validation, honeypot and per-IP rate limit, sent over SMTP
 - Content readable without JavaScript
 - Generated Open Graph image (`app/opengraph-image.tsx`)
 
