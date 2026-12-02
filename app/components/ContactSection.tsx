@@ -71,7 +71,7 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contact" className="py-20 md:py-[120px] border-t border-outline-variant">
+    <section id="contact" className="py-20 md:py-24 border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: contact info */}
         <FadeIn direction="up">
@@ -188,11 +188,8 @@ export default function ContactSection() {
                           transition={{ delay: 0.8 }}
                         >
                           &gt;{" "}
-                          <motion.span
-                            className="inline-block w-2 h-3.5 bg-primary align-middle"
-                            animate={{ opacity: [1, 0, 1] }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                          />
+                          {/* CSS loops stop under reduced motion; framer's opacity loops would not */}
+                          <span className="cursor-blink inline-block w-2 h-3.5 bg-primary align-middle" />
                         </motion.p>
                       </div>
 
@@ -327,18 +324,11 @@ export default function ContactSection() {
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    className="bg-primary text-on-primary px-8 py-4 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary-fixed transition-colors self-start inline-flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="bg-primary text-on-primary px-8 py-4 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary/85 transition-colors self-start inline-flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {status === "submitting" ? (
                       <>
-                        <motion.span
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-                          className="inline-flex"
-                          aria-hidden="true"
-                        >
-                          <RefreshCw className="size-4" />
-                        </motion.span>
+                        <RefreshCw className="size-4 animate-spin" aria-hidden="true" />
                         {t.submitSending}
                       </>
                     ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 
 type Direction = "up" | "down" | "left" | "right" | "none";
 
@@ -43,15 +43,6 @@ export default function FadeIn({
   once = true,
 }: FadeInProps) {
   const variants = getVariants(direction);
-  const reduceMotion = useReducedMotion();
-
-  if (reduceMotion) {
-    return (
-      <motion.div data-fade className={className} initial={false}>
-        {children}
-      </motion.div>
-    );
-  }
 
   return (
     <motion.div
@@ -112,15 +103,6 @@ export function StaggerItem({
   direction?: Direction;
 }) {
   const variants = getVariants(direction);
-  const reduceMotion = useReducedMotion();
-
-  if (reduceMotion) {
-    return (
-      <motion.div data-fade className={className} initial={false}>
-        {children}
-      </motion.div>
-    );
-  }
 
   return (
     <motion.div

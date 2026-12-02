@@ -106,6 +106,31 @@ body {
   font-family: var(--font-inter), "Inter", sans-serif;
 }
 
+/* ── Terminal cursor ─────────────────────────────────────── */
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: cursor-blink 1s steps(1, end) infinite;
+}
+
+/* ── Reduced motion: no smooth scroll, no CSS loops ──────────
+   framer-motion is handled separately by <MotionConfig reducedMotion="user"> */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ── Matrix intro: hide content only while the intro runs ── */
 html[data-intro="1"] #page-content {
   visibility: hidden;

@@ -199,13 +199,11 @@ export default function ProjectsSection() {
     setSelectedProject(project);
   }
 
-  function closeDetails() {
-    setSelectedProject(null);
-    openerRef.current?.focus();
-  }
+  // Stable reference so the dialog's key listener is not re-subscribed on every render
+  const closeDetails = useCallback(() => setSelectedProject(null), []);
 
   return (
-    <section id="projects" className="py-20 md:py-[120px] bg-surface-container-low">
+    <section id="projects" className="py-20 md:py-24 bg-surface-container-low">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 
@@ -298,7 +296,8 @@ export default function ProjectsSection() {
       </div>
 
       {/* Project Detail Overlay */}
-      <AnimatePresence>
+      {/* Return focus only after the exit animation, when the dialog's focus trap is gone */}
+      <AnimatePresence onExitComplete={() => openerRef.current?.focus()}>
         {selectedProject && (
           <ProjectDetailOverlay project={selectedProject} onClose={closeDetails} />
         )}

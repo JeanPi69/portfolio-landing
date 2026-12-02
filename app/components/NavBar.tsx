@@ -74,8 +74,9 @@ export default function NavBar() {
   function handleNavClick(href: string) {
     setMobileOpen(false);
     // Small delay so AnimatePresence can close overlay before scroll
+    // Default behavior follows the CSS scroll-behavior, which is off for reduced motion
     setTimeout(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector(href)?.scrollIntoView();
     }, 150);
   }
 
@@ -108,6 +109,7 @@ export default function NavBar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                  aria-current={isActive ? "location" : undefined}
                   className={`relative text-sm font-[family-name:var(--font-space-grotesk)] tracking-wide transition-colors ${
                     isActive ? "text-primary" : "text-on-surface-variant hover:text-primary"
                   }`}
@@ -208,6 +210,7 @@ export default function NavBar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                  aria-current={isActive ? "location" : undefined}
                   className={`font-[family-name:var(--font-space-grotesk)] text-xl font-bold tracking-widest uppercase border-b border-outline-variant pb-4 transition-colors ${
                     isActive ? "text-primary" : "text-on-background hover:text-primary"
                   }`}
