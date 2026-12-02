@@ -37,13 +37,13 @@ export const translations = {
       categories: [
         { title: "Frontend Systems"       },
         { title: "Backend Infrastructure" },
-        { title: "Tooling"                },
-        { title: "Practices"              },
+        { title: "Tooling & Practices"    },
       ],
     },
     experience: {
       eyebrow: "// 04_experience",
       sectionTitle: "Experience",
+      viewProject: "View project",
       companies: [
         {
           company: "Billex",
@@ -311,13 +311,13 @@ export const translations = {
       categories: [
         { title: "Sistemas Frontend"       },
         { title: "Infraestructura Backend" },
-        { title: "DevOps & Herramientas"   },
-        { title: "Prácticas"               },
+        { title: "Herramientas y prácticas" },
       ],
     },
     experience: {
       eyebrow: "// 04_experiencia",
       sectionTitle: "Experiencia",
+      viewProject: "Ver proyecto",
       companies: [
         {
           company: "Billex",

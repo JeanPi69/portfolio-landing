@@ -258,7 +258,7 @@ export default function ProjectsSection() {
                       <button
                         type="button"
                         onClick={(e) => openDetails(project, e.currentTarget)}
-                        className="w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2 bg-primary text-on-primary border border-primary hover:bg-primary-fixed after:absolute after:inset-0 after:content-['']"
+                        className="w-full sm:w-auto justify-center whitespace-nowrap px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase transition-colors inline-flex items-center gap-2 bg-primary text-on-primary border border-primary hover:bg-primary/85 after:absolute after:inset-0 after:content-['']"
                       >
                         {t.viewDetails}
                         <ArrowRight className="size-4" aria-hidden="true" />

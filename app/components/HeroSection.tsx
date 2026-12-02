@@ -61,7 +61,7 @@ export default function HeroSection() {
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
                   href="#projects"
-                  className="bg-primary text-on-primary px-6 py-3 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary-fixed transition-colors inline-flex items-center gap-2"
+                  className="bg-primary text-on-primary px-6 py-3 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase hover:bg-primary/85 transition-colors inline-flex items-center gap-2"
                 >
                   <Rocket className="size-4" aria-hidden="true" />
                   {t.ctaProjects}
@@ -86,7 +86,7 @@ export default function HeroSection() {
           </div>
 
           {/* Side column — system info */}
-          <div className="col-span-12 lg:col-span-4 hidden lg:flex flex-col gap-4 justify-center">
+          <div className="col-span-12 lg:col-span-4 hidden lg:flex flex-col gap-4 justify-end">
             <FadeIn direction="left" delay={0.3}>
               <div className="border border-outline-variant bg-surface-container p-6 font-[family-name:var(--font-space-grotesk)]">
                 <div className="text-primary text-xs tracking-widest uppercase mb-4">
@@ -95,12 +95,12 @@ export default function HeroSection() {
                 {t.statusItems.map((item) => (
                   <div
                     key={item.label}
-                    className="flex justify-between items-center border-b border-outline-variant py-2 last:border-0"
+                    className="flex justify-between items-center gap-4 border-b border-outline-variant py-3 last:border-0"
                   >
                     <span className="text-on-surface-variant text-xs tracking-wider uppercase">
                       {item.label}
                     </span>
-                    <span className="text-xs font-bold tracking-wider text-right text-on-surface">
+                    <span className="text-sm font-bold text-right text-on-surface">
                       {item.value}
                     </span>
                   </div>
@@ -118,7 +118,7 @@ export default function HeroSection() {
                     (tech) => (
                       <span
                         key={tech}
-                        className="border border-outline-variant px-2 py-1 text-xs text-on-surface"
+                        className="border border-outline-variant px-3 py-1 text-sm text-on-surface"
                       >
                         {tech}
                       </span>

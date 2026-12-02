@@ -6,7 +6,7 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-export default function SectionHeader({ eyebrow, title, className = "mb-16" }: SectionHeaderProps) {
+export default function SectionHeader({ eyebrow, title, className = "mb-12" }: SectionHeaderProps) {
   return (
     <FadeIn>
       <div className={`flex flex-col gap-4 ${className}`}>

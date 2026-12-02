@@ -90,6 +90,7 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
 
   return (
     <AnimatePresence onExitComplete={onComplete}>
+      {/* Fixed dark palette: the intro is always a terminal, whatever the theme */}
       {visible && (
         <motion.div
           className="fixed inset-0 z-[9999] bg-[#101415] overflow-hidden"
@@ -102,7 +103,7 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
           <button
             type="button"
             onClick={() => setVisible(false)}
-            className="absolute bottom-8 right-8 z-10 border border-outline-variant bg-[#101415]/80 px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-primary hover:border-primary transition-colors"
+            className="absolute bottom-8 right-8 z-10 border border-[#3c4a42] bg-[#101415]/80 px-4 py-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-[#4edea3] hover:border-[#4edea3] transition-colors"
           >
             {t.skip}
           </button>
@@ -115,24 +116,24 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
               transition={{ delay: 0.5, duration: 0.6 }}
               className="flex flex-col items-center gap-4"
             >
-              <p className="font-[family-name:var(--font-space-grotesk)] text-primary text-[10px] tracking-[0.5em] uppercase">
+              <p className="font-[family-name:var(--font-space-grotesk)] text-[#4edea3] text-[10px] tracking-[0.5em] uppercase">
                 {t.boot}
               </p>
 
-              <div className="w-72 h-px bg-outline-variant" />
+              <div className="w-72 h-px bg-[#3c4a42]" />
 
-              <p className="font-[family-name:var(--font-space-grotesk)] text-on-background font-bold text-3xl tracking-[0.3em]">
+              <p className="font-[family-name:var(--font-space-grotesk)] text-[#e0e3e5] font-bold text-3xl tracking-[0.3em]">
                 {BRAND}
               </p>
 
-              <p className="font-[family-name:var(--font-space-grotesk)] text-on-surface-variant text-[10px] tracking-[0.4em] uppercase">
+              <p className="font-[family-name:var(--font-space-grotesk)] text-[#bbcabf] text-[10px] tracking-[0.4em] uppercase">
                 {t.version}
               </p>
 
               {/* Progress bar */}
-              <div className="w-72 h-px bg-outline-variant relative overflow-hidden mt-2">
+              <div className="w-72 h-px bg-[#3c4a42] relative overflow-hidden mt-2">
                 <motion.div
-                  className="absolute inset-y-0 left-0 bg-primary"
+                  className="absolute inset-y-0 left-0 bg-[#4edea3]"
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
                   transition={{ delay: 0.8, duration: 1.5, ease: "easeInOut" }}
@@ -140,7 +141,7 @@ export default function MatrixIntro({ onComplete }: MatrixIntroProps) {
               </div>
 
               <motion.p
-                className="font-[family-name:var(--font-space-grotesk)] text-on-surface-variant text-[10px] tracking-[0.3em] uppercase"
+                className="font-[family-name:var(--font-space-grotesk)] text-[#bbcabf] text-[10px] tracking-[0.3em] uppercase"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0, 1, 1, 0] }}
                 transition={{ delay: 0.8, duration: 1.5, times: [0, 0.1, 0.8, 1] }}
