@@ -265,9 +265,6 @@ export const translations = {
       errorSend: "Transmission failed. Try again.",
       errorRateLimit: "Too many messages. Please wait a few minutes and try again.",
     },
-    footer: {
-      copyright: "© 2026 Jean Pierre Huapaya",
-    },
     intro: {
       boot: "> SYSTEM BOOT SEQUENCE",
       version: "v1.0.1 // PORTFOLIO_MATRIX",
@@ -539,9 +536,6 @@ export const translations = {
       errorSend: "Error al enviar el mensaje. Inténtalo nuevamente.",
       errorRateLimit: "Demasiados mensajes. Espera unos minutos e inténtalo de nuevo.",
     },
-    footer: {
-      copyright: "© 2026 Jean Pierre Huapaya",
-    },
     intro: {
       boot: "> SECUENCIA DE ARRANQUE",
       version: "v1.0.1 // PORTFOLIO_MATRIX",
@@ -552,4 +546,3 @@ export const translations = {
 } as const;
 
 export type Lang = keyof typeof translations;
-export type Translations = typeof translations.en;

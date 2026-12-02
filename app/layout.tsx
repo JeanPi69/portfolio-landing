@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     title,
     description,
     locale: "en_US",
-    alternateLocale: ["es_PE"],
   },
   twitter: {
     card: "summary_large_image",

@@ -1,8 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import type { Lang } from "../lib/translations";
 
-type Language = "en" | "es";
+// Single source of truth: the languages defined in translations.ts
+type Language = Lang;
 
 interface LanguageContextValue {
   lang: Language;

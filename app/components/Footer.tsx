@@ -1,14 +1,19 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { CodeXml, Users } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { translations } from "../lib/translations";
+import { DISPLAY_NAME, translations } from "../lib/translations";
 import FadeIn from "./animations/FadeIn";
+
+const noSubscribe = () => () => {};
 
 export default function Footer() {
   const { lang } = useLanguage();
-  const t = translations[lang].footer;
   const nav = translations[lang].nav;
+  // The page is prerendered at build time, so the year is read on the client;
+  // the server snapshot (null) keeps hydration consistent.
+  const year = useSyncExternalStore(noSubscribe, () => new Date().getFullYear(), () => null);
 
   const socialLinks = [
     { label: "GitHub", ariaLabel: nav.githubProfile, Icon: CodeXml, href: "https://www.github.com/JeanPi69" },
@@ -25,7 +30,7 @@ export default function Footer() {
       <footer className="bg-surface-container-lowest w-full py-12 border-t border-outline-variant">
         <div className="flex flex-col md:flex-row justify-between items-center px-6 lg:px-12 max-w-[1280px] mx-auto gap-6">
           <p className="font-[family-name:var(--font-space-grotesk)] text-xs tracking-widest uppercase text-primary">
-            {t.copyright}
+            © {year ? `${year} ` : ""}{DISPLAY_NAME}
           </p>
           <div className="flex items-center gap-6">
             {socialLinks.map(({ label, ariaLabel, Icon, href }) => (
