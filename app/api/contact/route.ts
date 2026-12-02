@@ -13,6 +13,10 @@ const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const submissionsByIp = new Map<string, number[]>();
 
+// The largest valid payload is ~5.4 KB (field limits + JSON overhead).
+// The reverse proxy should also cap the body (nginx: client_max_body_size).
+const MAX_BODY_BYTES = 16 * 1024;
+
 // x-real-ip goes first: `next start` always fills x-forwarded-for with the socket
 // address when it is missing, so behind a proxy that only sets X-Real-IP every
 // visitor would otherwise share 127.0.0.1.
@@ -160,6 +164,11 @@ export async function POST(req: NextRequest) {
   if (!resend) {
     console.error("Contact form: email service is not configured");
     return NextResponse.json({ error: "Service unavailable" }, { status: 500 });
+  }
+
+  // Reject oversized bodies before buffering them
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Payload too large" }, { status: 413 });
   }
 
   let body: unknown;

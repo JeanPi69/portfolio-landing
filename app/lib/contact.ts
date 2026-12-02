@@ -1,5 +1,5 @@
 // Shared by the contact form (client) and the /api/contact route (server).
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const CONTACT_LIMITS = {
   name: 100,
