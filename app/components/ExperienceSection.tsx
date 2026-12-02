@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
 import FadeIn from "./animations/FadeIn";
@@ -10,7 +11,7 @@ export default function ExperienceSection() {
   const t = translations[lang].experience;
 
   return (
-    <section id="experience" className="py-20 md:py-[120px] border-t border-outline-variant">
+    <section id="experience" className="py-20 md:py-24 border-t border-outline-variant">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-12">
         <SectionHeader eyebrow={t.eyebrow} title={t.sectionTitle} />
 
@@ -50,6 +51,18 @@ export default function ExperienceSection() {
                         {role.description}
                       </p>
 
+                      {/* Key metric */}
+                      {"metric" in role && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 border-l-2 border-primary bg-surface-container px-5 py-4 mb-6 max-w-3xl">
+                          <span className="font-[family-name:var(--font-space-grotesk)] font-bold text-primary text-3xl whitespace-nowrap">
+                            {role.metric.value}
+                          </span>
+                          <span className="text-on-surface-variant text-sm leading-relaxed">
+                            {role.metric.label}
+                          </span>
+                        </div>
+                      )}
+
                       {/* Bullets */}
                       {role.bullets.length > 0 && (
                         <ul className="flex flex-col gap-2">
@@ -63,6 +76,17 @@ export default function ExperienceSection() {
                             </li>
                           ))}
                         </ul>
+                      )}
+
+                      {/* Link to the matching project card */}
+                      {"project" in role && (
+                        <a
+                          href={`#project-${role.project}`}
+                          className="mt-4 inline-flex items-center gap-2 font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-primary hover:underline underline-offset-4"
+                        >
+                          {t.viewProject}
+                          <ArrowRight className="size-3.5" aria-hidden="true" />
+                        </a>
                       )}
                     </div>
                   ))}

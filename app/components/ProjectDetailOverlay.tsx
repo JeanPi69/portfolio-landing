@@ -2,9 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import { CodeXml, ExternalLink, X } from "lucide-react";
-import { PrivateNotices, type Project } from "./ProjectsSection";
+import { PrivateNotices, ProjectImage, type Project } from "./ProjectsSection";
 import { useLanguage } from "../contexts/LanguageContext";
 import { BRAND, translations } from "../lib/translations";
 
@@ -98,14 +97,18 @@ export default function ProjectDetailOverlay({ project, onClose }: Props) {
         </button>
 
         {/* Hero Image */}
-        <div className="relative w-full h-[260px] md:h-[380px] border-b border-surface-container-highest flex-shrink-0 overflow-hidden">
-          <Image
-            src={project.image}
-            alt={project.imageAlt}
-            fill
-            sizes="(min-width: 1024px) 1024px, 100vw"
-            className="object-cover"
-          />
+        <div
+          className={`relative w-full border-b border-surface-container-highest flex-shrink-0 overflow-hidden ${
+            project.image ? "h-[260px] md:h-[380px]" : "h-[200px] md:h-[240px]"
+          }`}
+        >
+          {/* Without screenshots the dialog shows a plain backdrop: the spec sheet
+              would repeat the stack and status listed below */}
+          {project.image ? (
+            <ProjectImage project={project} sizes="(min-width: 1024px) 1024px, 100vw" />
+          ) : (
+            <div className="absolute inset-0 geometric-bg bg-surface-container-lowest" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent opacity-80" />
           <div className="absolute bottom-0 left-0 p-8 w-full flex flex-col gap-2">
             <span className="font-[family-name:var(--font-space-grotesk)] text-xs font-bold tracking-widest uppercase text-primary">

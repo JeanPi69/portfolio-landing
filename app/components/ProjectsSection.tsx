@@ -1,25 +1,31 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence } from "framer-motion";
 import {
+  ArrowLeftRight,
   ArrowRight,
   Building2,
+  CalendarDays,
+  Camera,
   ChartColumn,
   CodeXml,
   ExternalLink,
   EyeOff,
+  FileText,
+  Languages,
   Layers,
   Lock,
+  MapPin,
   Monitor,
   Package,
-  Receipt,
+  Radio,
   Search,
   Shield,
   UserCog,
+  Wallet,
   Workflow,
-  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { StaggerContainer, StaggerItem } from "./animations/FadeIn";
@@ -29,12 +35,17 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { translations } from "../lib/translations";
 
 export type Project = {
+  // Anchor id (#project-<slug>) used by the experience timeline
+  slug: string;
+  // Mobile apps without screenshots show a phone outline in the placeholder
+  mobile?: boolean;
   title: string;
   category: string;
   description: string;
   fullDescription: string;
-  image: string;
-  imageAlt: string;
+  // Without an image the card shows a placeholder (screenshots kept private)
+  image?: string;
+  imageAlt?: string;
   tags: readonly string[];
   specs: { icon: LucideIcon; title: string; description: string }[];
   githubUrl?: string;
@@ -45,22 +56,32 @@ export type Project = {
 // Same order as projectList in translations.ts (both languages).
 const projectsMeta = [
   {
+    slug:      "crm",
     image:     "/projects/mini-personal-crm.webp",
-    tags:      ["Angular 20", "TypeScript", "RxJS", "JWT Auth", "TailwindCSS", "CRM"],
     specIcons: [Shield, Workflow, Layers, ChartColumn],
     githubUrl: "https://github.com/JeanPi69/mini-personal-crm",
     liveUrl:   "https://mini-crm.jpierredev.cloud",
   },
   {
+    slug:      "billex",
+    mobile:    true,
+    specIcons: [UserCog, ArrowLeftRight, Radio, ChartColumn],
+  },
+  {
+    slug:      "skinalliance",
+    mobile:    true,
+    specIcons: [CalendarDays, MapPin, Camera, Languages],
+  },
+  {
+    slug:      "gestores",
     image:     "/projects/gestores-empresas.webp",
-    tags:      ["NextJS", "TypeScript", "React", "Responsive Design", "SEO", "Business Website", "Corporate Platform"],
     specIcons: [Building2, UserCog, Monitor, Search],
     liveUrl:   "https://gestoresempresas.com/",
   },
   {
+    slug:      "alta-montana",
     image:     "/projects/alta-montana-erp.webp",
-    tags:      ["Angular", "TypeScript", "RxJS", "REST API", "ERP", "Business Management"],
-    specIcons: [UserCog, Package, Wrench, Receipt],
+    specIcons: [Building2, Wallet, FileText, Package],
   },
 ] as const;
 
@@ -91,6 +112,70 @@ export function PrivateNotices({ project, className = "" }: { project: Project; 
         </span>
       )}
     </>
+  );
+}
+
+/** Project screenshot, or a terminal-style spec sheet when screenshots stay private. */
+export function ProjectImage({
+  project,
+  sizes,
+  className = "",
+}: {
+  project: Project;
+  sizes: string;
+  className?: string;
+}) {
+  const { lang } = useLanguage();
+  const t = translations[lang].projects;
+
+  if (!project.image) {
+    const rows = [
+      { key: t.previewType, value: project.category },
+      { key: t.stack, value: project.tags.slice(0, 3).join(" · ") },
+      { key: t.status, value: project.status },
+    ];
+    return (
+      <div
+        role="img"
+        aria-label={t.noPreview}
+        className="absolute inset-0 geometric-bg bg-surface-container-lowest flex items-center justify-center gap-8 px-8"
+      >
+        {project.mobile && (
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex flex-col gap-2 w-24 h-44 shrink-0 rounded-[1.25rem] border-2 border-outline-variant bg-surface-container p-3"
+          >
+            <span className="mx-auto mb-2 h-1 w-8 rounded-full bg-outline-variant" />
+            <span className="h-2 w-3/4 bg-primary/70" />
+            <span className="h-2 w-full bg-outline-variant" />
+            <span className="h-2 w-5/6 bg-outline-variant" />
+            <span className="mt-auto h-6 w-full border border-primary/60" />
+          </div>
+        )}
+        <div aria-hidden="true" className="font-mono text-xs leading-relaxed min-w-0">
+          <p className="text-primary mb-3">$ cat {project.slug}.app</p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+            {rows.map((row) => (
+              <Fragment key={row.key}>
+                <dt className="text-on-surface-variant lowercase">{row.key}</dt>
+                <dd className="text-on-surface">{row.value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          <p className="mt-3 text-on-surface-variant">{"// "}{t.noPreview}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={project.image}
+      alt={project.imageAlt ?? ""}
+      fill
+      sizes={sizes}
+      className={`object-cover ${className}`}
+    />
   );
 }
 
@@ -130,7 +215,8 @@ export default function ProjectsSection() {
             return (
               <StaggerItem key={project.title} className={featured ? "lg:col-span-2" : undefined}>
                 <article
-                  className={`relative border border-outline-variant bg-surface-container group flex flex-col h-full hover:border-primary/50 transition-colors ${
+                  id={`project-${project.slug}`}
+                  className={`scroll-mt-24 relative border border-outline-variant bg-surface-container group flex flex-col h-full hover:border-primary/50 transition-colors ${
                     featured ? "lg:flex-row" : ""
                   }`}
                 >
@@ -140,13 +226,10 @@ export default function ProjectsSection() {
                       featured ? "border-b lg:border-b-0 lg:border-r lg:w-1/2 lg:h-auto lg:min-h-[360px]" : "border-b"
                     }`}
                   >
-                    <Image
-                      src={project.image}
-                      alt={project.imageAlt}
-                      fill
+                    <ProjectImage
+                      project={project}
                       sizes={CARD_IMAGE_SIZES}
-                      preload={featured}
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      className="transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
 
